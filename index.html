@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>2025 Okinawa Trip (Mobile Fixed)</title>
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <style>
+        /* --- 日系雜貨風配色系統 --- */
+        :root {
+            --bg-color: #f2f0eb;
+            --sidebar-bg: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --text-main: #595959;
+            --text-sub: #9CA3AF;
+            --line-color: #E6E0D4;
+            
+            --color-transport-bg: #E0F2FE; --color-transport-fg: #0EA5E9;
+            --color-food-bg: #FFEDD5;      --color-food-fg: #F97316;
+            --color-stay-bg: #FCE7F3;      --color-stay-fg: #EC4899;
+            --color-view-bg: #DCFCE7;      --color-view-fg: #22C55E;
+            --color-shop-bg: #F3E8FF;      --color-shop-fg: #A855F7;
+            --color-default-bg: #F3F4F6;   --color-default-fg: #6B7280;
+
+            --accent: #8C6A5D;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --shadow-soft: 0 4px 20px rgba(140, 130, 120, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', 'M PLUS Rounded 1c', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        /* 修正 3: 使用 dvh 解決 iPhone Safari 工具列遮擋問題 */
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            display: flex; 
+            height: 100vh; 
+            height: 100dvh; /* Dynamic Viewport Height */
+            overflow: hidden; 
+            font-size: 15px; 
+            /* 預設是 row (左右排列)，手機版會改為 column */
+            flex-direction: row; 
+        }
+
+        /* --- 手機版 Header --- */
+        .mobile-header { 
+            display: none; 
+            height: 60px; 
+            background: rgba(255,255,255,0.9); 
+            backdrop-filter: blur(5px); 
+            border-bottom: 1px solid var(--line-color); 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 0 20px; 
+            flex-shrink: 0; 
+            z-index: 50; /* 提高層級 */
+            padding-top: env(safe-area-inset-top); /* 避開瀏海 */
+            box-sizing: content-box; /* 確保 padding 不影響 height */
+        }
+        .mobile-menu-btn { font-size: 22px; color: var(--text-main); cursor: pointer; padding: 5px; }
+        .mobile-title { font-weight: 800; font-size: 18px; color: var(--text-main); letter-spacing: 1px; }
+
+        /* --- 側邊欄 --- */
+        .sidebar { width: 280px; background: var(--sidebar-bg); border-right: 1px solid var(--line-color); display: flex; flex-direction: column; padding: 25px; z-index: 100; box-shadow: 4px 0 20px rgba(0,0,0,0.02); transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(90, 80, 70, 0.3); z-index: 90; backdrop-filter: blur(2px); }
+        .sidebar-overlay.active { display: block; }
+
+        .brand-container { margin-bottom: 30px; display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 10px; border-radius: var(--radius-md); transition: 0.2s; }
+        .brand-container:hover { background: #FDFBF7; }
+        .brand { font-size: 20px; font-weight: 900; color: var(--text-main); letter-spacing: 0.5px; }
+        
+        .plan-list { flex: 1; overflow-y: auto; padding-right: 5px; }
+        .plan-item { padding: 14px; border-radius: var(--radius-md); cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--text-sub); border: 1px solid transparent; transition: 0.2s; font-weight: 600; }
+        .plan-item:hover { background: #FAFAFA; }
+        .plan-item.active { background-color: #F5F0EB; color: var(--accent); border: 1px solid #EDE5DD; }
+        .btn-icon-sm { border: none; background: none; cursor: pointer; color: #C0C0C0; padding: 5px; font-size: 14px; transition: 0.2s; }
+        .btn-icon-sm:hover { color: var(--accent); }
+
+        .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+        .btn-sidebar { background: var(--text-main); color: white; border: none; padding: 14px; border-radius: 50px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; letter-spacing: 0.5px; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .btn-sidebar:active { transform: scale(0.98); }
+        .btn-sidebar.secondary { background: white; border: 2px solid #EEE; color: var(--text-main); box-shadow: none; }
+        .btn-sidebar.calc { background: #8CACCF; color: white; }
+        .btn-sidebar.data { background: #B5A4A5; color: white; }
+
+        /* --- 主內容 --- */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; width: 100%; }
+
+        /* Days Header Sticky */
+        .days-header { background: rgba(255,255,255,0.9); backdrop-filter: blur(5px); padding: 0 20px; height: 65px; border-bottom: 1px dashed var(--line-color); display: flex; align-items: center; gap: 10px; overflow-x: auto; white-space: nowrap; flex-shrink: 0; z-index: 10; }
+
+        .day-tab { padding: 8px 20px; border-radius: 50px; font-size: 14px; background: white; color: var(--text-sub); cursor: pointer; border: 1px solid #EEE; display: flex; align-items: center; gap: 6px; font-weight: 700; flex-shrink: 0; transition: 0.2s; }
+        .day-tab.active { background: var(--text-main); color: white; border-color: var(--text-main); box-shadow: 0 4px 12px rgba(0,0,0,0.15); transform: translateY(-1px); }
+        .day-tab .actions { display: none; gap: 6px; margin-left: 8px; }
+        .day-tab.active .actions { display: flex; }
+
+        .schedule-area { flex: 1; overflow-y: auto; padding: 25px 20px; display: flex; flex-direction: column; align-items: center; -webkit-overflow-scrolling: touch; background-image: radial-gradient(#E5E5E5 1px, transparent 1px); background-size: 20px 20px; padding-bottom: 80px; }
+        
+        /* --- Timeline (RWD Tuned) --- */
+        .timeline-container { width: 100%; max-width: 800px; padding-bottom: 120px; }
+        .timeline-row { display: flex; position: relative; padding-bottom: 35px; }
+
+        /* 時間欄 */
+        .col-time { width: 60px; flex-shrink: 0; text-align: right; padding-right: 12px; padding-top: 10px; }
+        .arrival-time { font-size: 17px; font-weight: 800; color: var(--text-main); font-family: 'Nunito', sans-serif; letter-spacing: -0.5px; }
+        .arrival-label { font-size: 10px; color: #C0C0C0; font-weight: 600; letter-spacing: 1px; margin-top: 2px; }
+
+        /* 軸線與圖示 */
+        .col-axis { width: 50px; position: relative; display: flex; justify-content: center; flex-shrink: 0; }
+        .col-axis::before { content: ''; position: absolute; top: 0; bottom: -35px; width: 0; border-left: 2px dashed var(--line-color); z-index: 0; left: 50%; margin-left: -1px; }
+        .timeline-row:last-child .col-axis::before { bottom: 0; }
+        
+        .dot { 
+            width: 42px; height: 42px; 
+            border-radius: 50%; 
+            z-index: 2; 
+            margin-top: 5px; 
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+            background: white; 
+            border: 3px solid white;
+        }
+        .dot.type-transport { background: var(--color-transport-bg); color: var(--color-transport-fg); }
+        .dot.type-food { background: var(--color-food-bg); color: var(--color-food-fg); }
+        .dot.type-stay { background: var(--color-stay-bg); color: var(--color-stay-fg); }
+        .dot.type-view { background: var(--color-view-bg); color: var(--color-view-fg); }
+        .dot.type-shop { background: var(--color-shop-bg); color: var(--color-shop-fg); }
+        .dot.type-default { background: var(--color-default-bg); color: var(--color-default-fg); }
+
+        /* 卡片區 */
+        .col-card { flex: 1; padding-left: 8px; min-width: 0; }
+        .spot-card { background: var(--card-bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); border: 1px solid white; overflow: hidden; display: flex; position: relative; transition: transform 0.2s; }
+        .spot-card:active { transform: scale(0.99); }
+        .spot-card.edit-mode { display: block !important; border: 2px dashed var(--accent); box-shadow: none; }
+
+        .drag-handle { width: 30px; background: #F9FAFB; border-right: 1px solid #F0F0F0; display: flex; align-items: center; justify-content: center; cursor: grab; color: #D1D5DB; flex-shrink: 0; touch-action: none; }
+        .drag-handle:hover { color: var(--text-main); }
+
+        .card-content { flex: 1; padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; }
+        .spot-info { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
+        .spot-title { font-weight: 800; font-size: 17px; color: var(--text-main); line-height: 1.4; letter-spacing: 0.2px; }
+        .spot-note { font-size: 14px; color: #737373; white-space: pre-line; margin-top: 4px; line-height: 1.5; }
+        
+        .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+        .meta-tag { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; background: #F3F4F6; padding: 4px 10px; border-radius: 12px; color: #666; font-weight: 600; }
+        .meta-tag.active { color: #059669; background: #D1FAE5; }
+        .meta-tag i { font-size: 14px; }
+
+        .card-actions { margin-top: 15px; padding-top: 12px; border-top: 1px dashed #EEE; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+        .btn-action { padding: 6px 14px; border-radius: 20px; border: 1px solid #EEE; background: white; color: #888; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; transition: 0.2s; white-space: nowrap; }
+        .btn-action:hover { border-color: #CCC; color: var(--text-main); background: #F9FAFB; }
+        .btn-action.primary { background: var(--text-main); color: white; border-color: var(--text-main); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+
+        .drive-info-container { margin-top: 12px; margin-left: 10px; position: relative; z-index: 1; }
+        .drive-info { background: white; padding: 6px 14px; border-radius: 50px; border: 1px solid #E5E7EB; font-size: 12px; color: #9CA3AF; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); font-weight: 600; }
+
+        /* 編輯面板 */
+        .edit-panel { padding: 20px; background: #FFFEFC; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .form-group { flex: 1; }
+        .form-label { display: block; font-size: 12px; font-weight: 800; color: #888; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-input, .form-textarea { width: 100%; padding: 12px 14px; border: 2px solid #EEE; border-radius: 12px; font-size: 14px; outline: none; transition: 0.2s; background: #FFF; color: var(--text-main); }
+        .form-input:focus, .form-textarea:focus { border-color: #D1D5DB; box-shadow: 0 0 0 3px rgba(0,0,0,0.05); }
+        .form-textarea { min-height: 80px; resize: vertical; font-family: inherit; }
+        
+        .sub-edit-box { background: #F7F7F7; padding: 12px; border-radius: 12px; margin-bottom: 10px; border: 1px dashed #DDD; }
+        .btn-save { background: var(--accent); color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 800; cursor: pointer; width: 100%; font-size: 15px; margin-top: 15px; letter-spacing: 1px; box-shadow: 0 4px 10px rgba(140,106,93,0.2); }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.6); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        .modal-window { background: white; width: 92%; max-width: 600px; height: 80vh; border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.1); border: 1px solid #EEE; }
+        .modal-header { padding: 18px 25px; border-bottom: 1px solid #F0F0F0; display: flex; justify-content: space-between; align-items: center; background: #FFF; }
+        .modal-title { font-size: 18px; font-weight: 800; color: var(--text-main); }
+        .modal-body { flex: 1; overflow-y: auto; padding: 25px; background: #f2f0eb; }
+        .modal-close { border: none; background: none; font-size: 24px; cursor: pointer; color: #AAA; padding: 5px; transition: 0.2s; }
+
+        /* 備份框 */
+        #dataArea { width: 100%; height: 200px; font-family: monospace; font-size: 12px; border: 2px solid #EEE; padding: 15px; margin-bottom: 15px; border-radius: 12px; background: white; color: #555; }
+
+        /* 停車 & 備選 */
+        .parking-section { margin-top: 12px; }
+        .parking-toggle { font-size: 13px; color: #5B85AA; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #F0F7FF; border-radius: 8px; border: 1px solid #DCEBF9; transition: 0.2s; }
+        .parking-content { display: none; margin-top: 10px; padding: 15px; background: #F8FAFC; border-radius: 12px; border: 1px dashed #BFDBFE; font-size: 13px; color: #475569; white-space: pre-line; line-height: 1.6; }
+        
+        .sub-items-area { margin-top: 15px; border-top: 2px dashed #EAEAEA; padding-top: 15px; }
+        .sub-items-label { font-size: 12px; font-weight: 800; color: #A0AEC0; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 1px; }
+        .sub-item { display: flex; flex-direction: column; background: white; border: 1px solid #EEE; padding: 14px; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .sub-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+        .sub-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+        .sub-meta { display: flex; gap: 10px; font-size: 12px; color: #888; align-items: center; flex-wrap: wrap; margin-bottom: 5px; }
+        .sub-feature { font-size: 13px; color: #666; line-height: 1.5; border-top: 1px dashed #EEE; padding-top: 8px; margin-top: 5px; }
+        .rating { color: #F59E0B; display: flex; align-items: center; gap: 2px; font-weight: bold; font-size: 12px; background: #FFFBEB; padding: 2px 6px; border-radius: 6px; }
+
+        /* 分帳 (Zakka Style) */
+        .calc-section { margin-bottom: 20px; border: 1px solid var(--line-color); border-radius: 16px; padding: 20px; background: var(--card-bg); box-shadow: var(--shadow-soft); }
+        .calc-h { font-size: 14px; font-weight: 800; color: var(--text-main); margin-bottom: 15px; text-transform: uppercase; border-bottom: 2px solid #F5F5F5; padding-bottom: 8px; letter-spacing: 1px; }
+        .tags-input { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .person-tag { background: #F2EBE5; color: #6D635E; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; border: 1px solid #E6DDD5; }
+        .delete-tag { cursor: pointer; opacity: 0.6; }
+        .expense-list-container { max-height: 350px; overflow-y: auto; border: 1px solid #EEE; border-radius: 12px; background: #FAF8F4; }
+        .day-group-header { background: #EEE; padding: 8px 15px; font-size: 12px; font-weight: 700; color: #666; position: sticky; top: 0; }
+        .expense-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px dashed #E5E7EB; font-size: 13px; background: white; }
+        .expense-item.settled { opacity: 0.4; text-decoration: line-through; }
+        .result-box { background: #FFFEFA; border: 2px dashed #D6CCC2; border-radius: 12px; padding: 20px; margin-top: 10px; font-size: 14px; color: #595959; line-height: 1.8; }
+        .result-item { border-bottom: 1px solid #F0F0F0; padding-bottom: 4px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .sortable-ghost { opacity: 0.4; background: #F3F4F6; border: 2px dashed #CCC; }
+
+        /* ★★★ RWD 重點修正 ★★★ */
+        @media (max-width: 768px) {
+            /* 修正 1: 手機版改為垂直排列 (上:Header, 下:內容) */
+            body { 
+                flex-direction: column; 
+            }
+
+            .sidebar { 
+                position: fixed; 
+                top: 0; left: 0; bottom: 0; 
+                transform: translateX(-100%); 
+                width: 80%; 
+                max-width: 300px; 
+                border-radius: 0 20px 20px 0; 
+                border-right: none;
+            }
+            .sidebar.open { transform: translateX(0); box-shadow: 10px 0 40px rgba(0,0,0,0.1); }
+            
+            .mobile-header { display: flex; }
+            
+            /* 修正 2: 確保內容佔滿寬度 */
+            .main-content {
+                width: 100%;
+                flex: 1;
+            }
+
+            /* 修正 4: 調整時間軸在手機上的間距，避免卡片太窄 */
+            .schedule-area { padding: 15px 10px; }
+            .col-time { width: 45px; padding-right: 5px; }
+            .arrival-time { font-size: 14px; }
+            .arrival-label { display: none; }
+            .col-axis { width: 36px; }
+            .dot { width: 32px; height: 32px; font-size: 16px; margin-top: 8px; border-width: 2px; }
+            .card-content { padding: 15px; }
+            .drag-handle { width: 25px; }
+            
+            /* 卡片動作按鈕在小螢幕時自動換行 */
+            .card-actions { justify-content: flex-start; }
+            
+            .days-header { position: sticky; top: 0; z-index: 40; }
+            .form-row { flex-direction: column; gap: 12px; margin-bottom: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-header">
+        <div class="mobile-menu-btn" onclick="toggleSidebar()"><i class="ph-bold ph-list"></i></div>
+        <div class="mobile-title" id="mobileBrand">Trip Planner</div>
+        <div style="width:30px;"></div> <!-- Spacer for balance -->
+    </div>
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="brand-container" onclick="editAppName()">
+            <div class="brand" id="appBrand">2025 沖繩行</div>
+            <i class="ph-bold ph-pencil-simple brand-edit-icon" style="margin-left:auto; color:#AAA"></i>
+        </div>
+        <div class="plan-list" id="planList"></div>
+        <div class="sidebar-footer">
+            <button class="btn-sidebar calc" onclick="openCalc()"><i class="ph-duotone ph-calculator"></i> 分帳計算機</button>
+            <button class="btn-sidebar data" onclick="openDataModal()"><i class="ph-duotone ph-cloud-arrow-up"></i> 備份/還原資料</button>
+            <button class="btn-sidebar" onclick="createNewPlan()"><i class="ph-bold ph-plus"></i> 新增行程</button>
+            <button class="btn-sidebar secondary" onclick="resetData()"><i class="ph-bold ph-arrow-counter-clockwise"></i> 還原預設</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="days-header">
+            <div id="daysContainer" style="display:flex; gap:10px;"></div>
+            <button onclick="addDay()" style="width:36px; height:36px; border-radius:50%; border:2px dashed #DDD; background:white; cursor:pointer; color:#AAA; flex-shrink:0; margin-left:5px; display:flex; align-items:center; justify-content:center;"><i class="ph-bold ph-plus"></i></button>
+        </div>
+
+        <div class="schedule-area">
+            <div class="timeline-container" id="timeline"></div>
+            <button onclick="addSpot()" style="margin-top:20px; padding:16px 35px; background:white; border:2px dashed #D1D5DB; color:#9CA3AF; border-radius:20px; cursor:pointer; font-weight:700; font-size:15px; width:100%; box-shadow: 0 2px 5px rgba(0,0,0,0.02); margin-bottom: 20px;">
+                <i class="ph-bold ph-map-pin-plus"></i> 新增景點
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Calc -->
+    <div class="modal-overlay" id="calcModal">
+        <div class="modal-window">
+            <div class="modal-header"><div class="modal-title">分帳計算機</div><button class="modal-close" onclick="closeModal('calcModal')">&times;</button></div>
+            <div class="modal-body" id="calcBody">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Modal: Data -->
+    <div class="modal-overlay" id="dataModal">
+        <div class="modal-window" style="height:auto; max-height:90vh;">
+            <div class="modal-header"><div class="modal-title">資料備份與還原</div><button class="modal-close" onclick="closeModal('dataModal')">&times;</button></div>
+            <div class="modal-body">
+                <p style="font-size:13px; color:#666; margin-bottom:10px; line-height:1.5;">
+                    1. <b>複製</b>：將下方代碼複製，傳送到另一台裝置。<br>
+                    2. <b>匯入</b>：將代碼貼上到下方，點擊匯入即可同步。
+                </p>
+                <textarea id="dataArea"></textarea>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn-sidebar" onclick="copyData()">複製當前資料</button>
+                    <button class="btn-sidebar secondary" onclick="importData()">匯入資料</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ★★★ REAL DATA INJECTED (V14) ★★★
+    const defaultPlans = [
+    {
+        "id": 1,
+        "name": "2025 沖繩六天五夜",
+        "days": [
+            {
+                "id": "d1",
+                "name": "12/20 (D1) 抵達",
+                "spots": [
+                    {
+                        "title": "抵達那霸 (VZ 568)",
+                        "hours": "17:05",
+                        "businessHours": "-",
+                        "note": "Thai Vietjet Air\nTaipei (14:45) -> Okinawa (17:05)",
+                        "driveTimeNext": "約 20 分"
+                    },
+                    {
+                        "title": "Fontana Gelato",
+                        "hours": "18:00",
+                        "businessHours": "10:30-21:30",
+                        "note": "國際通彩虹冰淇淋",
+                        "driveTimeNext": "步行"
+                    },
+                    {
+                        "title": "Ramen Chanya ラーメン ちゃんや",
+                        "hours": "19:30",
+                        "businessHours": "18:00-02:00",
+                        "note": "#鹽味拉麵 #味噌拉麵",
+                        "driveTimeNext": "約 10 分"
+                    },
+                    {
+                        "title": "LESTEL NAHA",
+                        "hours": "21:00",
+                        "businessHours": "Check-in",
+                        "note": "on Agoda\nJPY: 13379\nTWD: 2701\n12/12自動扣款\n12/14免費取消",
+                        "driveTimeNext": ""
+                    }
+                ]
+            },
+            {
+                "id": "d2",
+                "name": "12/21 (D2) 北部",
+                "spots": [
+                    {
+                        "title": "TIME 租車",
+                        "hours": "09:00",
+                        "businessHours": "08:00-19:00",
+                        "note": "取車出發",
+                        "driveTimeNext": "約 1 小時 30 分鐘"
+                    },
+                    {
+                        "title": "古宇利大橋",
+                        "hours": "10:30",
+                        "businessHours": "24hr",
+                        "note": "",
+                        "driveTimeNext": "約 15 分"
+                    },
+                    {
+                        "title": "古宇利海洋塔",
+                        "hours": "10:45",
+                        "businessHours": "10:00-18:00",
+                        "note": "上塔參觀需要1000日幣，會有自動車載你上去導覽",
+                        "parking": "有免費停車場可以停車。",
+                        "driveTimeNext": "約 10 分"
+                    },
+                    {
+                        "title": "午餐 (備選)",
+                        "hours": "12:30",
+                        "businessHours": "11:00-16:00",
+                        "note": "北部午餐",
+                        "subItems": [
+                            { "title": "しらさ食堂", "rating": "4.2", "hours": "10:00-17:00", "feature": "生魚片套餐、海膽蓋飯、炒苦瓜套餐", "mapUrl": "https://www.google.com/maps/search/?api=1&query=Shirasa+Shokudo" },
+                            { "title": "Airando Fiji Restaurant&Cafe", "rating": "4.4", "hours": "08:00-21:00", "feature": "斐濟料理、蝦蝦飯／塔可", "mapUrl": "https://www.google.com/maps/search/?api=1&query=Airando+Fiji+Restaurant" }
+                        ],
+                        "driveTimeNext": "約 30 分"
+                    },
+                    {
+                        "title": "Yakiniku Ko-chan",
+                        "hours": "18:00",
+                        "businessHours": "16:00-22:00",
+                        "note": "燒肉晚餐",
+                        "parking": "晚上飯店周圍有免費的住家車庫（3 個車位）",
+                        "driveTimeNext": "約 10 分"
+                    },
+                    {
+                        "title": "Motobu Airbnb",
+                        "hours": "20:00",
+                        "businessHours": "Check-in",
+                        "note": "已付款\nRMB 697\nTWD 3030.23\n11/20免費取消",
+                        "driveTimeNext": ""
+                    }
+                ]
+            },
+            {
+                "id": "d3",
+                "name": "12/22 (D3) 水族館",
+                "spots": [
+                    {
+                        "title": "Potama ポーたーま 沖繩 本部町店",
+                        "hours": "08:00",
+                        "businessHours": "07:00-20:00",
+                        "note": "Motobucho Store",
+                        "driveTimeNext": "約 15 分"
+                    },
+                    {
+                        "title": "美麗海水族館",
+                        "hours": "08:30",
+                        "businessHours": "08:30-18:30",
+                        "note": "- 10:00 海豚餵食\n- 10:30 海豚秀\n- 11:00 海龜餵食",
+                        "parking": "P7 立體停車場",
+                        "driveTimeNext": "約 15 分"
+                    },
+                    {
+                        "title": "午餐備選",
+                        "hours": "12:00",
+                        "businessHours": "11:00-15:00",
+                        "note": "本部町午餐",
+                        "subItems": [
+                            { "title": "海人料理 海邦丸", "rating": "4.2", "hours": "11:00-14:30", "feature": "定食、炒苦瓜。餐點種類繁多，生魚片、炸物、豬排飯等均有", "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kaihou+Maru" },
+                            { "title": "岸本食堂", "rating": "4.1", "hours": "11-17", "feature": "菜單上只有3種，2種蕎麥麵，和炊飯。喜歡沖繩麵的必訪店家！", "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kishimoto+Shokudo" },
+                            { "title": "潛水員牛排", "rating": "4.4", "hours": "11-21", "feature": "人氣牛排館，供應沖繩在地風味燒牛排，附大蒜麵包、獨門醬汁，另有手工派與咖啡。", "mapUrl": "https://www.google.com/maps/search/?api=1&query=Steakhouse+88+Churaumi" }
+                        ],
+                        "driveTimeNext": "約 40 分"
+                    },
+                    {
+                        "title": "部瀨名海中公園",
+                        "hours": "14:00",
+                        "businessHours": "09:00-18:00",
+                        "note": "玻璃船+海中展望台。建議13:50集合。 現場購票，只收現金。",
+                        "driveTimeNext": "約 40 分"
+                    },
+                    {
+                        "title": "卡拉卡瓦 海灘度假村酒店 Hotel Kalakaua",
+                        "hours": "18:00",
+                        "businessHours": "Check-in",
+                        "note": "已付款\nRMB: 484.05\nTWD: 2104.42\n12/15免費取消",
+                        "driveTimeNext": ""
+                    }
+                ]
+            },
+            {
+                "id": "d4",
+                "name": "12/23 (D4) 中部",
+                "spots": [
+                    {
+                        "title": "萬座毛 (備選)",
+                        "hours": "08:00",
+                        "businessHours": "08:00-20:00",
+                        "note": "如果有時間",
+                        "driveTimeNext": "約 30 分"
+                    },
+                    {
+                        "title": "Ginoza Strawberry Farms",
+                        "hours": "09:00",
+                        "businessHours": "10:00-16:00",
+                        "note": "採草莓",
+                        "driveTimeNext": "約 30 分"
+                    },
+                    {
+                        "title": "琉球村",
+                        "hours": "10:30",
+                        "businessHours": "09:30-17:00",
+                        "note": "停留2小時",
+                        "driveTimeNext": "約 15 分"
+                    },
+                    {
+                        "title": "中村麵店 (備選午餐)",
+                        "hours": "12:30",
+                        "businessHours": "10:30-16:00",
+                        "note": "沖繩麵",
+                        "driveTimeNext": "約 20 分"
+                    },
+                    {
+                        "title": "殘波岬燈塔",
+                        "hours": "14:00",
+                        "businessHours": "09:30-16:30",
+                        "note": "",
+                        "driveTimeNext": "約 10 分"
+                    },
+                    {
+                        "title": "BANTA CAFE by Hoshino Resorts",
+                        "hours": "15:30",
+                        "businessHours": "10:00-18:00",
+                        "note": "備選下午茶",
+                        "driveTimeNext": "約 50 分"
+                    },
+                    {
+                        "title": "那霸市區停車資訊 (備選)",
+                        "hours": "18:00",
+                        "businessHours": "-",
+                        "note": "抵達那霸市區",
+                        "parking": "1. アップルパーク沖縄県教育会館 (每小時200日圓 8:00-24:00, 容量8輛)\n2. 栄町タウンパーキング (每小時200日圓 6:00-18:00)\n3. 三井のリパーク 那覇市松川２丁目 (12小時最多600日圓)",
+                        "driveTimeNext": "約 10 分"
+                    },
+                    {
+                        "title": "Naha Airbnb",
+                        "hours": "19:00",
+                        "businessHours": "Check-in",
+                        "note": "已付款\nRMB 697\nTWD 3030.23\n11/22免費取消",
+                        "driveTimeNext": ""
+                    }
+                ]
+            },
+            {
+                "id": "d5",
+                "name": "12/24 (D5) 南部",
+                "spots": [
+                    {
+                        "title": "JEF Yonabaru",
+                        "hours": "08:00",
+                        "businessHours": "07:00-23:00",
+                        "note": "苦瓜漢堡",
+                        "driveTimeNext": "約 30 分"
+                    },
+                    {
+                        "title": "知念岬公園",
+                        "hours": "08:50",
+                        "businessHours": "-",
+                        "note": "停留 40 分鐘",
+                        "driveTimeNext": "約 20 分"
+                    },
+                    {
+                        "title": "玉泉洞 (沖繩世界文化王國)",
+                        "hours": "10:30",
+                        "businessHours": "09:00-17:30",
+                        "note": "停留2.5小時。看EISA太鼓舞、11:30 毒蛇表演",
+                        "driveTimeNext": "約 20 分"
+                    },
+                    {
+                        "title": "Gangala之谷",
+                        "hours": "14:00",
+                        "businessHours": "預約制",
+                        "note": "1.5～2小時",
+                        "driveTimeNext": "約 20 分"
+                    },
+                    {
+                        "title": "奧武島 (貓島)",
+                        "hours": "16:00",
+                        "businessHours": "-",
+                        "note": "吃天婦羅",
+                        "parking": "1. Teruya Parking Lot (24hr 900)\n2. テクニカルパーク開南第一 (24hr 600)\n3. 三井のリパーク 那覇市松尾２丁目第１３ (12hr 900)",
+                        "driveTimeNext": "約 40 分"
+                    },
+                    {
+                        "title": "LESTEL NAHA",
+                        "hours": "18:00",
+                        "businessHours": "Check-in",
+                        "note": "on Agoda\nJPY: 11190\nTWD: 2260\n12/16自動扣款\n12/18免費取消",
+                        "driveTimeNext": ""
+                    }
+                ]
+            },
+            {
+                "id": "d6",
+                "name": "12/25 (D6) 回程",
+                "spots": [
+                    {
+                        "title": "泊港漁市場",
+                        "hours": "07:30",
+                        "businessHours": "07:00-17:00",
+                        "note": "海鮮",
+                        "driveTimeNext": "約 20 分"
+                    },
+                    {
+                        "title": "第一牧志公設市場",
+                        "hours": "09:00",
+                        "businessHours": "08:00-22:00",
+                        "note": "- Ayumi (11:00–17:00)\n- 花商 花生豆腐專門店 (09:00–18:00)\n- 世界一のアップルパイ 沖縄 mille meleミレメーレ (09:00–17:00)",
+                        "driveTimeNext": "約 10 分"
+                    },
+                    {
+                        "title": "沖繩麵 下門",
+                        "hours": "11:00",
+                        "businessHours": "11:00-15:00",
+                        "note": "道地的沖繩麵",
+                        "driveTimeNext": "約 15 分"
+                    },
+                    {
+                        "title": "還車/機場",
+                        "hours": "12:00",
+                        "businessHours": "-",
+                        "note": "VZ 569 (18:05)",
+                        "driveTimeNext": ""
+                    }
+                ]
+            }
+        ]
+    }
+];
+
+    // 使用 V14 key，確保讀取新資料
+    let plans = JSON.parse(localStorage.getItem('tp_v14_plans')) || defaultPlans;
+    let settings = JSON.parse(localStorage.getItem('tp_v14_settings')) || { appName: "2025 沖繩行" };
+    let expenses = JSON.parse(localStorage.getItem('tp_v14_expenses')) || { members: ["我", "旅伴"], list: [] };
+    let curPlanId = plans[0].id, curDayIdx = 0, sortable = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateUI();
+        renderAll();
+        // Inject Calc HTML (Zakka Style Colors)
+        document.getElementById('calcBody').innerHTML = `
+            <div class="calc-section">
+                <div class="calc-h">1. 成員</div>
+                <div id="memTags" class="tags-input"></div>
+                <div style="display:flex;gap:5px">
+                    <input id="newMem" class="form-input" style="padding:8px" placeholder="姓名">
+                    <button onclick="addMem()" class="btn-sidebar" style="width:auto;padding:8px 15px;background:#8C6A5D;box-shadow:none;font-size:13px">新增</button>
+                </div>
+            </div>
+            
+            <div class="calc-section">
+                <div class="calc-h">2. 記帳</div>
+                <div class="form-row">
+                    <select id="eDay" class="form-input" style="flex:1"></select>
+                    <input id="eDesc" class="form-input" placeholder="項目" style="flex:2">
+                </div>
+                <div class="form-row">
+                    <div style="flex:1">
+                        <label style="font-size:12px;color:#888;font-weight:bold;margin-bottom:5px;display:block">付款</label>
+                        <select id="ePay" class="form-input"></select>
+                    </div>
+                    <div style="flex:1">
+                        <label style="font-size:12px;color:#888;font-weight:bold;margin-bottom:5px;display:block">金額</label>
+                        <input id="eAmt" type="number" class="form-input">
+                    </div>
+                </div>
+                <div style="margin:12px 0 8px 0;font-size:13px;font-weight:800;color:#8C6A5D">分攤人</div>
+                <div id="eSplit" style="display:flex;flex-wrap:wrap;gap:15px;margin-bottom:15px"></div>
+                <button onclick="addExp()" class="btn-sidebar secondary" style="padding:12px">+ 加入記帳</button>
+            </div>
+
+            <div style="display:flex;gap:15px;height:300px">
+                <div style="flex:1;display:flex;flex-direction:column">
+                    <div class="calc-h">紀錄清單</div>
+                    <div id="expList" class="expense-list-container"></div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column">
+                    <div class="calc-h" style="display:flex;justify-content:space-between;align-items:center">
+                        結算結果
+                        <button onclick="settle()" style="background:#595959;color:white;border:none;padding:4px 12px;border-radius:15px;font-size:12px;cursor:pointer;font-weight:bold;letter-spacing:1px">結清</button>
+                    </div>
+                    <div id="calcRes" class="result-box"></div>
+                </div>
+            </div>
+        `;
+    });
+
+    function save() {
+        localStorage.setItem('tp_v14_plans', JSON.stringify(plans));
+        localStorage.setItem('tp_v14_settings', JSON.stringify(settings));
+        localStorage.setItem('tp_v14_expenses', JSON.stringify(expenses));
+    }
+    function updateUI() { 
+        document.getElementById('appBrand').innerText = settings.appName; 
+        document.getElementById('mobileBrand').innerText = settings.appName;
+    }
+    function renderAll() { renderSidebar(); renderDays(); renderTimeline(); }
+
+    // --- Sync Logic ---
+    function openDataModal() {
+        document.getElementById('dataModal').style.display = 'flex';
+        const data = { plans, settings, expenses };
+        document.getElementById('dataArea').value = JSON.stringify(data);
+        if(window.innerWidth<768) toggleSidebar();
+    }
+    function copyData() {
+        const t = document.getElementById('dataArea'); t.select();
+        document.execCommand('copy'); navigator.clipboard.writeText(t.value).then(()=>alert("已複製"));
+    }
+    function importData() {
+        try {
+            const d = JSON.parse(document.getElementById('dataArea').value);
+            if(d.plans) { plans=d.plans; settings=d.settings; expenses=d.expenses; save(); updateUI(); renderAll(); closeModal('dataModal'); alert("匯入成功"); }
+        } catch(e) { alert("資料格式錯誤"); }
+    }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.querySelector('.sidebar-overlay').classList.toggle('active'); }
+
+    // --- Core Logic ---
+    function editAppName(){ const v=prompt("APP名稱", settings.appName); if(v){settings.appName=v; updateUI(); save();} }
+    function renderSidebar(){
+        const l=document.getElementById('planList'); l.innerHTML='';
+        plans.forEach(p=>{
+            const d=document.createElement('div'); d.className=`plan-item ${p.id===curPlanId?'active':''}`;
+            d.innerHTML=`<span onclick="switchPlan(${p.id})">${p.name}</span><div class="plan-actions"><button class="btn-icon-sm" onclick="editPlan(${p.id})"><i class="ph-bold ph-pencil-simple"></i></button><button class="btn-icon-sm" onclick="delPlan(${p.id})"><i class="ph-bold ph-trash"></i></button></div>`;
+            l.appendChild(d);
+        });
+    }
+    function switchPlan(id){ curPlanId=id; curDayIdx=0; renderAll(); if(window.innerWidth<768) toggleSidebar(); }
+    function createNewPlan(){ const n=prompt("新行程"); if(n){ const id=Date.now(); plans.push({id,name:n,days:[{id:'d1',name:'Day 1',spots:[]}]}); switchPlan(id); save(); } }
+    function editPlan(id){ const p=plans.find(x=>x.id===id); const v=prompt("名稱",p.name); if(v){p.name=v;save();renderSidebar();} }
+    function delPlan(id){ if(confirm("刪除?")){ plans=plans.filter(x=>x.id!==id); if(!plans.length) createNewPlan(); else switchPlan(plans[0].id); save(); } }
+    function resetData(){ if(confirm("重置?")) {localStorage.clear(); location.reload();} }
+
+    function renderDays(){
+        const c=document.getElementById('daysContainer'); c.innerHTML='';
+        const p=plans.find(x=>x.id===curPlanId);
+        p.days.forEach((d,i)=>{
+            const div=document.createElement('div'); div.className=`day-tab ${i===curDayIdx?'active':''}`;
+            div.innerHTML=`<span>${d.name}</span><div class="actions"><i class="ph-bold ph-pencil-simple" onclick="event.stopPropagation();editDay(${i})"></i><i class="ph-bold ph-x" onclick="event.stopPropagation();delDay(${i})"></i></div>`;
+            div.onclick=()=>{ curDayIdx=i; renderTimeline(); renderDays(); };
+            c.appendChild(div);
+        });
+    }
+    function addDay(){ plans.find(x=>x.id===curPlanId).days.push({id:Date.now(),name:`Day ${plans.find(x=>x.id===curPlanId).days.length+1}`,spots:[]}); curDayIdx=plans.find(x=>x.id===curPlanId).days.length-1; save(); renderAll(); }
+    function editDay(i){ const p=plans.find(x=>x.id===curPlanId); const v=prompt("名稱",p.days[i].name); if(v){p.days[i].name=v;save();renderDays();} }
+    function delDay(i){ if(confirm("刪除?")){ const p=plans.find(x=>x.id===curPlanId); p.days.splice(i,1); if(!p.days.length) addDay(); curDayIdx=0; save(); renderAll(); } }
+
+    function renderTimeline(){
+        const c=document.getElementById('timeline'); 
+        if(sortable) sortable.destroy();
+        c.innerHTML='';
+        const p=plans.find(x=>x.id===curPlanId);
+        const spots=p.days[curDayIdx].spots;
+
+        spots.forEach((s,i)=>{
+            const d=document.createElement('div'); d.className='timeline-row'; d.setAttribute('data-idx',i);
+            if(s.isEditing) renderEdit(d,s,i); else renderView(d,s,i);
+            c.appendChild(d);
+        });
+
+        sortable = new Sortable(c, { handle:'.drag-handle', draggable:'.timeline-row', animation:150, ghostClass:'sortable-ghost', onEnd:(e)=>{
+            const m=spots.splice(e.oldIndex,1)[0]; spots.splice(e.newIndex,0,m); save(); renderTimeline();
+        }});
+    }
+
+    // --- Smart Icon Helper (Phosphor Version) ---
+    function getSmartIcon(title) {
+        const t = title.toLowerCase();
+        // ★ REPAIRED CLASS SYNTAX: "ph-duotone" and "ph-icon-name" separated ★
+        if (t.includes('機場') || t.includes('airport') || t.includes('vz')) return { icon: 'ph-duotone ph-airplane-tilt', type: 'transport' };
+        if (t.includes('租車') || t.includes('car') || t.includes('drive')) return { icon: 'ph-duotone ph-car', type: 'transport' };
+        if (t.includes('飯店') || t.includes('hotel') || t.includes('bnb') || t.includes('check-in')) return { icon: 'ph-duotone ph-bed', type: 'stay' };
+        if (t.includes('食') || t.includes('麵') || t.includes('飯') || t.includes('餐') || t.includes('burger') || t.includes('cafe') || t.includes('燒肉')) return { icon: 'ph-duotone ph-bowl-food', type: 'food' };
+        if (t.includes('買') || t.includes('購') || t.includes('market') || t.includes('市場') || t.includes('百貨')) return { icon: 'ph-duotone ph-shopping-bag', type: 'shop' };
+        if (t.includes('景') || t.includes('公園') || t.includes('海') || t.includes('寺') || t.includes('館') || t.includes('塔')) return { icon: 'ph-duotone ph-mountains', type: 'view' };
+        return { icon: 'ph-duotone ph-map-pin', type: 'default' };
+    }
+
+    function renderView(d, s, i) {
+        const map = s.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.title + " Okinawa")}`;
+        let park = s.parking ? `<div class="parking-section"><div class="parking-toggle" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'"><i class="ph-fill ph-car"></i> 停車資訊</div><div class="parking-content">${s.parking}</div></div>` : '';
+        let sub = '';
+        if (s.subItems && s.subItems.length) {
+            sub = '<div class="sub-items-area"><div class="sub-items-label">備選方案</div>';
+            s.subItems.forEach(sb => sub += `<div class="sub-item"><div class="sub-header"><span class="sub-title">${sb.title}</span><a href="${sb.mapUrl || '#'}" target="_blank" class="btn-action"><i class="ph-bold ph-map-pin"></i></a></div><div class="sub-meta"><span class="rating">★${sb.rating || '-'}</span> ${sb.hours || ''}</div>${sb.feature ? `<div class="sub-feature">${sb.feature}</div>` : ''}</div>`);
+            sub += '</div>';
+        }
+        
+        const smartData = getSmartIcon(s.title);
+        
+        let drive = '';
+        const p = plans.find(x => x.id === curPlanId);
+        if (i < p.days[curDayIdx].spots.length - 1) drive = `<div class="drive-info-container"><div class="drive-info"><i class="ph-fill ph-car-profile"></i> ${s.driveTimeNext || '計算中'} <i class="ph-bold ph-pencil-simple" style="opacity:0.5; cursor:pointer" onclick="editDrive(${i})"></i></div></div>`;
+
+        d.innerHTML = `
+            <div class="col-time"><div class="arrival-time">${s.hours}</div><div class="arrival-label">Time</div></div>
+            <div class="col-axis"><div class="dot ${smartData.type}"><i class="${smartData.icon}"></i></div></div>
+            <div class="col-card">
+                <div class="spot-card">
+                    <div class="drag-handle"><i class="ph-bold ph-dots-six-vertical"></i></div>
+                    <div class="card-content">
+                        <div class="spot-info">
+                            <div class="spot-title">${s.title}</div>
+                            <div class="meta-row"><span class="meta-tag ${s.businessHours ? 'active' : ''}"><i class="ph-bold ph-clock"></i> ${s.businessHours || '-'}</span></div>
+                            <div class="spot-note">${s.note || ''}</div>
+                            ${park}${sub}
+                            <div class="card-actions">
+                                <a href="${map}" target="_blank" class="btn-action primary">導航</a>
+                                <button class="btn-action" onclick="togEdit(${i})">編輯</button>
+                                <button class="btn-action" onclick="delSpot(${i})">刪除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                ${drive}
+            </div>`;
+    }
+
+    function renderEdit(d, s, i) {
+        let subH = '';
+        (s.subItems || []).forEach((sb, si) => subH += `<div class="sub-edit-box"><div style="display:flex;gap:5px;margin-bottom:5px;flex-wrap:wrap"><input class="form-input" value="${sb.title}" placeholder="店名" style="flex:2;min-width:120px" onchange="updSub(${i},${si},'title',this.value)"><input class="form-input" value="${sb.rating}" placeholder="4.0" style="flex:1;min-width:60px" onchange="updSub(${i},${si},'rating',this.value)"></div><div style="display:flex;gap:5px;margin-bottom:5px;flex-wrap:wrap"><input class="form-input" value="${sb.hours}" placeholder="營業時間" style="flex:1" onchange="updSub(${i},${si},'hours',this.value)"><input class="form-input" value="${sb.mapUrl}" placeholder="Map" style="flex:1" onchange="updSub(${i},${si},'mapUrl',this.value)"></div><textarea class="form-textarea" style="min-height:50px" placeholder="特色" onchange="updSub(${i},${si},'feature',this.value)">${sb.feature || ''}</textarea><button style="color:red;border:none;margin-top:5px;cursor:pointer;font-weight:bold" onclick="delSub(${i},${si})">刪除此備選</button></div>`);
+
+        d.innerHTML = `
+            <div class="col-time">EDIT</div>
+            <div class="col-axis"><div class="dot type-default"><i class="ph-bold ph-pencil-simple"></i></div></div>
+            <div class="col-card">
+                <div class="spot-card edit-mode edit-panel">
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">時間</label><input class="form-input" value="${s.hours}" onchange="updSpot(${i},'hours',this.value)"></div>
+                        <div class="form-group"><label class="form-label">名稱 (關鍵字自動換圖示)</label><input class="form-input" value="${s.title}" onchange="updSpot(${i},'title',this.value)"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">營業時間</label><input class="form-input" value="${s.businessHours || ''}" onchange="updSpot(${i},'businessHours',this.value)"></div>
+                        <div class="form-group"><label class="form-label">MAP URL</label><input class="form-input" value="${s.mapUrl || ''}" onchange="updSpot(${i},'mapUrl',this.value)"></div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:10px"><label class="form-label">備註</label><textarea class="form-textarea" onchange="updSpot(${i},'note',this.value)">${s.note || ''}</textarea></div>
+                    <div class="form-group" style="margin-bottom:10px"><label class="form-label">停車資訊</label><textarea class="form-textarea" style="background:#F0F9FF;min-height:60px" onchange="updSpot(${i},'parking',this.value)">${s.parking || ''}</textarea></div>
+                    <div class="form-group"><label class="form-label">備選方案</label><div>${subH}</div><button class="btn-action" style="margin-top:5px" onclick="addSub(${i})">+ 新增備選</button></div>
+                    <button class="btn-save" onclick="togEdit(${i})">完成儲存</button>
+                </div>
+            </div>`;
+    }
+
+    function togEdit(i){ const p=plans.find(x=>x.id===curPlanId); p.days[curDayIdx].spots[i].isEditing=!p.days[curDayIdx].spots[i].isEditing; save(); renderTimeline(); }
+    function updSpot(i,f,v){ plans.find(x=>x.id===curPlanId).days[curDayIdx].spots[i][f]=v; }
+    function addSpot(){ plans.find(x=>x.id===curPlanId).days[curDayIdx].spots.push({title:"New Spot",hours:"00:00",businessHours:"",image:"",note:"",parking:"",subItems:[],isEditing:true}); save(); renderTimeline(); }
+    function delSpot(i){ if(confirm("刪除?")) { plans.find(x=>x.id===curPlanId).days[curDayIdx].spots.splice(i,1); save(); renderTimeline(); } }
+    function editDrive(i){ const v=prompt("車程"); if(v){ plans.find(x=>x.id===curPlanId).days[curDayIdx].spots[i].driveTimeNext=v; save(); renderTimeline(); } }
+    function addSub(i){ if(!plans.find(x=>x.id===curPlanId).days[curDayIdx].spots[i].subItems) plans.find(x=>x.id===curPlanId).days[curDayIdx].spots[i].subItems=[]; plans.find(x=>x.id===curPlanId).days[curDayIdx].spots[i].subItems.push({title:"",rating:""}); save(); renderTimeline(); }
+    function updSub(i,si,f,v){ plans.find(x=>x.id===curPlanId).days[curDayIdx].spots[i].subItems[si][f]=v; }
+    function delSub(i,si){ plans.find(x=>x.id===curPlanId).days[curDayIdx].spots[i].subItems.splice(si,1); save(); renderTimeline(); }
+
+    function openCalc(){ document.getElementById('calcModal').style.display='flex'; renderCalc(); if(window.innerWidth<768) toggleSidebar(); }
+    function renderCalc(){
+        const mD=document.getElementById('memTags'), pS=document.getElementById('ePay'), sD=document.getElementById('eSplit'), dS=document.getElementById('eDay');
+        mD.innerHTML=''; pS.innerHTML=''; sD.innerHTML=''; dS.innerHTML='';
+        expenses.members.forEach((m,i)=>{ mD.innerHTML+=`<div class="person-tag">${m} <span class="delete-tag" onclick="delMem(${i})">&times;</span></div>`; pS.innerHTML+=`<option value="${m}">${m}</option>`; sD.innerHTML+=`<label style="font-size:13px;margin-right:8px;display:inline-flex;align-items:center"><input type="checkbox" class="sp-ck" value="${m}" checked style="margin-right:5px"> ${m}</label>`; });
+        plans.find(x=>x.id===curPlanId).days.forEach(d=>{ dS.innerHTML+=`<option value="${d.name}">${d.name}</option>`; });
+        const lD=document.getElementById('expList'); lD.innerHTML=''; let grp={};
+        expenses.list.forEach((e,i)=>{ e.oIdx=i; let d=e.dayId||'其他'; if(!grp[d])grp[d]=[]; grp[d].push(e); });
+        for(let d in grp){ 
+            lD.innerHTML+=`<div class="day-group-header">${d}</div>`; 
+            grp[d].forEach(e=>{ 
+                const actions = !e.settled ? 
+                    `<span style="margin-left:8px">
+                        <i class="ph-bold ph-pencil-simple" style="color:#999;cursor:pointer;margin-right:8px;font-size:16px" onclick="editExp(${e.oIdx})"></i>
+                        <i class="ph-bold ph-trash" style="color:#E53E3E;cursor:pointer;font-size:16px" onclick="delExp(${e.oIdx})"></i>
+                    </span>` : '';
+                lD.innerHTML+=`<div class="expense-item ${e.settled?'settled':''}">
+                    <div><b>${e.desc}</b> <span style="color:#999;font-size:11px;margin-left:5px">${e.payer}付</span></div>
+                    <div style="display:flex;align-items:center;font-weight:bold;color:#555">$${e.amount} ${actions}</div>
+                </div>`; 
+            }); 
+        }
+        calcBal();
+    }
+    function addMem(){ const v=document.getElementById('newMem').value; if(v){expenses.members.push(v);document.getElementById('newMem').value='';renderCalc();} }
+    function delMem(i){ if(confirm("刪?")){expenses.members.splice(i,1);renderCalc();} }
+    function addExp(){ 
+        const d=document.getElementById('eDesc').value, p=document.getElementById('ePay').value, a=parseFloat(document.getElementById('eAmt').value), day=document.getElementById('eDay').value; const sp=Array.from(document.querySelectorAll('.sp-ck:checked')).map(c=>c.value); if(d&&p&&a&&sp.length){ expenses.list.push({dayId:day,desc:d,payer:p,amount:a,split:sp,settled:false}); document.getElementById('eDesc').value=''; renderCalc(); save(); }
+    }
+    function delExp(i){ expenses.list.splice(i,1); renderCalc(); save(); }
+    function editExp(i){
+        const t = expenses.list[i];
+        document.getElementById('eDay').value = t.dayId;
+        document.getElementById('eDesc').value = t.desc;
+        document.getElementById('ePay').value = t.payer;
+        document.getElementById('eAmt').value = t.amount;
+        document.querySelectorAll('.sp-ck').forEach(c => { c.checked = t.split.includes(c.value); });
+        if(confirm(`確定要編輯「${t.desc}」嗎？資料將回填至上方表格。`)){ expenses.list.splice(i, 1); renderCalc(); save(); document.getElementById('calcModal').querySelector('.modal-body').scrollTop = 0; }
+    }
+    function settle(){ if(confirm("結清?")){ expenses.list.forEach(e=>e.settled=true); renderCalc(); save(); } }
+    function calcBal(){
+        const b={}; expenses.members.forEach(m=>b[m]=0); let act=false;
+        expenses.list.forEach(e=>{ if(!e.settled){ act=true; b[e.payer]+=e.amount; const per=e.amount/e.split.length; e.split.forEach(s=>b[s]-=per); } });
+        const r=document.getElementById('calcRes'); if(!act){r.innerHTML='已結清';return;}
+        let d=[], c=[]; for(let m in b){ if(b[m]<-0.1)d.push({n:m,v:b[m]}); else if(b[m]>0.1)c.push({n:m,v:b[m]}); }
+        d.sort((x,y)=>x.v-y.v); c.sort((x,y)=>y.v-x.v); let h='', i=0, j=0;
+        while(i<d.length&&j<c.length){ let amt=Math.min(Math.abs(d[i].v),c[j].v); h+=`<div class="result-item"><span>${d[i].n} <i class="ph-bold ph-arrow-right"></i> ${c[j].n}</span> $${amt.toFixed(0)}</div>`; d[i].v+=amt; c[j].v-=amt; if(Math.abs(d[i].v)<0.1)i++; if(c[j].v<0.1)j++; }
+        r.innerHTML=h||'平衡';
+    }
+    </script>
+</body>
+</html>
