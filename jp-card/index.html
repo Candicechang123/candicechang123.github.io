@@ -2,443 +2,599 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Quokka刷卡帳" />
-  <title>2026-12 日本刷卡封頂追蹤・Dinotaeng 風</title>
+  <meta name="theme-color" content="#F9F6F0" />
+  <title>Quokka 日本刷卡帳</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     :root {
-      --bg-cream: #FAF6EE;
-      --card-white: #FFFDF9;
-      --cocoa-dark: #4A3728;
-      --cocoa-mid: #7C6350;
-      --cocoa-soft: #E8DEC8;
-      --forest-green: #6B8E6E;
-      --marsh-yellow: #F7D468;
-      --berry-coral: #E07A5F;
+      --oat: #F9F6F0;          /* 燕麥奶油底 */
+      --oat-deep: #F1EBDF;     /* 燕麥深一階 */
+      --paper: #FFFFFF;        /* 純白卡片 */
+      --ink: #231F20;          /* 炭黑手繪線 */
+      --ink-soft: #6B625C;     /* 次要文字 */
+      --ink-faint: #A39A91;    /* 輔助文字 */
+      --quokka: #C8925F;       /* Quokka 焦糖棕 */
+      --quokka-light: #F3E4D2; /* 焦糖淡 */
+      --marsh: #FFF8E6;        /* Marsh 奶油白 */
+      --forest: #4E7B55;       /* 森林綠 */
+      --forest-light: #E3EEDF; /* 森林淡 */
+      --butter: #F6D97A;       /* 奶油黃 */
+      --bobo: #D9773F;         /* Bobo 小熊貓橘 */
+      --coral: #E07A5F;        /* 封頂警告 */
+      --coral-light: #FBE7E0;
+      --line: 1.5px solid var(--ink);
     }
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { background-color: var(--oat); }
     body {
-      font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-cream);
-      background-image: radial-gradient(#E5D9C3 1.2px, transparent 1.2px);
-      background-size: 20px 20px;
-      color: var(--cocoa-dark);
-      -webkit-tap-highlight-color: transparent;
-      padding-bottom: env(safe-area-inset-bottom, 96px);
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      -webkit-user-select: none;
+      user-select: none;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
     }
-    .dino-card {
-      background-color: var(--card-white);
-      border: 2.5px solid var(--cocoa-dark);
-      border-radius: 26px;
-      box-shadow: 0 4px 0 var(--cocoa-dark);
-      transition: transform 0.15s ease;
+    input, textarea, select, code { -webkit-user-select: text; user-select: text; }
+    .font-hand { font-family: 'Gaegu', 'Noto Sans TC', cursive; }
+    .font-num { font-family: 'Fredoka', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
+
+    /* 手繪感：微微不對稱的圓角 */
+    .dn-card {
+      background: var(--paper);
+      border: var(--line);
+      border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px;
     }
-    .dino-btn {
-      border: 2.5px solid var(--cocoa-dark);
-      box-shadow: 0 3px 0 var(--cocoa-dark);
-      transition: all 0.12s ease;
+    .dn-box {
+      background: var(--oat);
+      border: var(--line);
+      border-radius: 16px 14px 17px 15px / 15px 17px 14px 16px;
     }
-    .dino-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--cocoa-dark);
+    .dn-pill {
+      border: var(--line);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .dn-btn {
+      border: var(--line);
+      border-radius: 999px;
+      font-weight: 700;
+      transition: transform .12s ease, background-color .15s ease;
+    }
+    .dn-btn:active { transform: scale(0.96); }
+    .dn-input {
+      width: 100%;
+      background: var(--oat);
+      border: var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .dn-input:focus { background: var(--marsh); }
+    select.dn-input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 11px;
+      padding-right: 30px;
+    }
+    .dn-dash { border-top: 1.5px dashed #D9D0C3; }
+    .label { display:block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; }
+
+    /* 攻略頁卡名：卡面主色 + 同色圓點（顏色由 CARDS.brand 注入） */
+    .ck { font-weight: 800; white-space: nowrap; }
+    .ck::before {
+      content: ''; display: inline-block; width: .6em; height: .6em; border-radius: 999px;
+      background: currentColor; border: 1px solid var(--ink); margin: 0 .22em .1em .1em; vertical-align: middle;
+    }
+    /* 進度條 */
+    .bar-track {
+      height: 14px;
+      background: var(--oat-deep);
+      border: var(--line);
+      border-radius: 999px;
+      padding: 2px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 2px;
+      transition: width .4s cubic-bezier(.2,.8,.2,1);
+    }
+    .bar-dot {
+      width: 6px; height: 6px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--ink);
+    }
+
+    /* 分頁 */
+    .tab-btn {
+      padding: 9px 0;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      border: 1.5px solid transparent;
+      transition: all .15s ease;
+    }
+    .tab-btn.active {
+      background: var(--paper);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* 角色 */
+    .char { display: block; object-fit: contain; -webkit-user-drag: none; }
+    .art-tight { object-fit: cover; transform: scale(1.35); }
+    .art-fallback { display:flex; align-items:center; justify-content:center; border-radius:999px; background: var(--quokka-light); font-size: 15px; }
+    .banner-img { display:block; width:100%; object-fit:cover; border-bottom: var(--line); }
+    .char-slot { display: inline-block; }
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+    @keyframes peek { 0%,100% { transform: translateY(0) rotate(6deg); } 50% { transform: translateY(-4px) rotate(10deg); } }
+    @keyframes wobble { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    .anim-bob { animation: bob 3.4s ease-in-out infinite; }
+    .anim-peek { animation: peek 2.8s ease-in-out infinite; transform-origin: bottom center; }
+    .anim-wobble { animation: wobble 1.6s ease-in-out infinite; transform-origin: bottom center; }
+
+    /* Toast / Modal */
+    @keyframes slideDown { from { transform: translateY(-120%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .toast-enter { animation: slideDown .32s cubic-bezier(.16,1,.3,1) forwards; }
+    .sheet-enter { animation: sheetUp .28s cubic-bezier(.16,1,.3,1) forwards; }
+    .overlay { background: rgba(35,31,32,.38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+
+    /* 背景手繪小點點 */
+    .doodle-bg {
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(35,31,32,.08) 1px, transparent 1.4px);
+      background-size: 22px 22px;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes slideDown {
-      from { transform: translateY(-100%); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+
+    /* 切換開關 */
+    .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch span {
+      position: absolute; inset: 0; background: var(--oat-deep);
+      border: var(--line); border-radius: 999px; transition: .2s;
     }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-3px) rotate(2deg); }
+    .switch span::before {
+      content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 2.5px;
+      background: #fff; border: var(--line); border-radius: 999px; transition: .2s;
     }
-    .toast-enter { animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .quokka-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .switch input:checked + span { background: var(--forest); }
+    .switch input:checked + span::before { transform: translateX(19px); }
   </style>
 </head>
-<body class="select-none">
+<body class="doodle-bg">
 
-  <!-- Toast 通知橫幅 -->
-  <div id="toast" class="fixed top-4 left-4 right-4 z-50 hidden toast-enter">
-    <div id="toast-inner" class="mx-auto max-w-md rounded-2xl px-4 py-3.5 border-2 border-[#4A3728] shadow-[0_4px_0_#4A3728] flex items-center justify-between font-bold text-sm">
-      <div class="flex items-center gap-2.5">
-        <span id="toast-icon" class="text-lg">🍢</span>
-        <span id="toast-msg">已成功新增消費紀錄</span>
+  <!-- ===================== 角色向量 SVG（Dinotaeng 風格致敬繪製） ===================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- 小雲朵 / 小花裝飾 -->
+      <symbol id="deco-cloud" viewBox="0 0 60 30">
+        <path d="M12 26 C4 26 3 16 11 15 C11 7 22 5 26 11 C30 4 42 5 43 13 C52 12 56 24 47 26 Z" fill="#FFFFFF" stroke="#231F20" stroke-width="1.5" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="deco-flower" viewBox="0 0 40 40">
+        <g stroke="#231F20" stroke-width="1.5">
+          <circle cx="20" cy="10" r="6.5" fill="#FFFFFF"/>
+          <circle cx="30" cy="20" r="6.5" fill="#FFFFFF"/>
+          <circle cx="20" cy="30" r="6.5" fill="#FFFFFF"/>
+          <circle cx="10" cy="20" r="6.5" fill="#FFFFFF"/>
+          <circle cx="20" cy="20" r="5" fill="#F6D97A"/>
+        </g>
+      </symbol>
+      <symbol id="deco-leaf" viewBox="0 0 40 40">
+        <path d="M8 34 C8 16 20 6 34 6 C34 22 24 34 8 34 Z" fill="#9DBE94" stroke="#231F20" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M8 34 C16 24 22 18 30 10" fill="none" stroke="#231F20" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ===================== Toast ===================== -->
+  <div id="toast" class="fixed top-3 left-4 right-4 z-[60] hidden toast-enter" style="top: calc(env(safe-area-inset-top, 0px) + 12px)">
+    <div id="toast-inner" class="dn-card mx-auto max-w-md px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="toast-icon" class="shrink-0 w-10 h-10 rounded-full overflow-hidden bg-[color:var(--oat)] border-[1.5px] border-[#231F20] flex items-center justify-center"></span>
+        <span id="toast-msg" class="text-[13px] font-bold leading-snug">已成功新增消費紀錄</span>
       </div>
-      <button onclick="hideToast()" class="opacity-75 hover:opacity-100 text-xs ml-2 shrink-0 underline">關閉</button>
+      <button onclick="hideToast()" class="text-[11px] font-bold text-[color:var(--ink-soft)] underline shrink-0">關閉</button>
     </div>
   </div>
 
-  <!-- 頂部 Dinotaeng 森林燕麥標題與 Quokka 插畫區 -->
-  <header class="bg-[#EFE5D1] border-b-[3px] border-[#4A3728] pt-9 pb-6 px-5 rounded-b-[34px] shadow-xs relative overflow-hidden">
-    <!-- 背景裝飾小花與雲朵 -->
-    <svg class="absolute top-3 right-28 w-8 h-8 opacity-40 text-[#6B8E6E]" viewBox="0 0 40 40" fill="currentColor">
-      <circle cx="20" cy="10" r="6"/><circle cx="30" cy="20" r="6"/><circle cx="20" cy="30" r="6"/><circle cx="10" cy="20" r="6"/>
-      <circle cx="20" cy="20" r="5" fill="#F7D468"/>
-    </svg>
+  <!-- ===================== Header ===================== -->
+  <header class="relative overflow-hidden" style="padding-top: calc(env(safe-area-inset-top, 0px) + 20px)">
+    <svg class="absolute top-[118px] left-[46%] w-12 h-6 opacity-90" aria-hidden="true"><use href="#deco-cloud"/></svg>
+    <svg class="absolute top-[86px] right-3 w-6 h-6 anim-wobble" aria-hidden="true"><use href="#deco-flower"/></svg>
 
-    <div class="max-w-lg mx-auto relative z-10">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-3">
-          <!-- 客製手繪風 Quokka 矮袋鼠舉棉花糖 SVG -->
-          <div class="w-14 h-14 rounded-2xl bg-[#FFFDF9] border-2 border-[#4A3728] shadow-[0_3px_0_#4A3728] flex items-center justify-center shrink-0 quokka-float">
-            <svg viewBox="0 0 100 100" class="w-12 h-12">
-              <!-- 左耳與右耳 -->
-              <ellipse cx="28" cy="28" rx="10" ry="13" transform="rotate(-18 28 28)" fill="#A98262" stroke="#4A3728" stroke-width="4.5"/>
-              <ellipse cx="72" cy="28" rx="10" ry="13" transform="rotate(18 72 28)" fill="#A98262" stroke="#4A3728" stroke-width="4.5"/>
-              <!-- Quokka 圓圓臉蛋 -->
-              <path d="M22 56 C22 30, 78 30, 78 56 C80 76, 68 86, 50 86 C32 86, 20 76, 22 56 Z" fill="#B99372" stroke="#4A3728" stroke-width="4.5"/>
-              <!-- 淺色嘴周 -->
-              <ellipse cx="50" cy="64" rx="18" ry="13" fill="#E6CFB8"/>
-              <!-- 豆豆眼 -->
-              <circle cx="38" cy="51" r="3.6" fill="#4A3728"/>
-              <circle cx="62" cy="51" r="3.6" fill="#4A3728"/>
-              <!-- 腮紅 -->
-              <ellipse cx="30" cy="59" rx="5" ry="3" fill="#F29E8E" opacity="0.8"/>
-              <ellipse cx="70" cy="59" rx="5" ry="3" fill="#F29E8E" opacity="0.8"/>
-              <!-- 圓鼻子與招牌微笑 -->
-              <ellipse cx="50" cy="58" rx="4.5" ry="3.2" fill="#4A3728"/>
-              <path d="M43 65 Q50 72 57 65" fill="none" stroke="#4A3728" stroke-width="3.5" stroke-linecap="round"/>
-              <!-- 右手拿樹枝烤棉花糖 -->
-              <line x1="75" y1="78" x2="88" y2="52" stroke="#5C4033" stroke-width="4" stroke-linecap="round"/>
-              <rect x="80" y="42" width="15" height="14" rx="5" transform="rotate(15 87 49)" fill="#FFFDF9" stroke="#4A3728" stroke-width="3.5"/>
-              <circle cx="85" cy="48" r="1.5" fill="#4A3728"/>
-              <circle cx="91" cy="50" r="1.5" fill="#4A3728"/>
-            </svg>
-          </div>
-          <div>
-            <span class="inline-block bg-[#6B8E6E] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#4A3728] mb-1">
-              MARSHVILLE・2026-12 權益
-            </span>
-            <h1 class="text-xl font-black tracking-tight text-[#4A3728]">Quokka 日本刷卡帳</h1>
-          </div>
+    <div class="max-w-lg mx-auto px-4 relative z-10">
+      <!-- 頂列 -->
+      <div class="flex items-start justify-between">
+        <div class="pt-1">
+          <div class="font-hand text-[17px] leading-none text-[color:var(--forest)] font-bold tracking-wide whitespace-nowrap">Marshville · 2026.12</div>
+          <h1 class="text-[26px] font-black tracking-tight leading-tight mt-1.5">Quokka<br/>日本刷卡帳</h1>
+          <button onclick="openShortcutModal()" class="dn-btn bg-white text-[12px] px-3 py-1.5 mt-2.5 inline-flex items-center gap-1.5">
+            <span>⚡</span><span>捷徑・設定</span>
+          </button>
         </div>
-
-        <button onclick="openShortcutModal()" class="dino-btn bg-[#F7D468] hover:bg-[#f4ca4d] text-[#4A3728] rounded-2xl px-3 py-2 text-xs font-black flex items-center gap-1">
-          <span>⚡</span>
-          <span>捷徑</span>
-        </button>
+        <!-- 主視覺：Quokka + Marsh -->
+        <div class="relative w-[124px] h-[132px] shrink-0 -mr-1 anim-bob">
+          <span class="char-slot w-full h-full" data-char="hero" data-cls="w-full h-full"></span>
+        </div>
       </div>
 
-      <!-- 棉花糖匯率與總覽儀表板 -->
-      <div class="bg-[#FFFDF9] border-2 border-[#4A3728] rounded-2xl p-4 mt-3 shadow-[0_3px_0_#4A3728]">
-        <div class="flex items-center justify-between text-xs font-bold text-[#7C6350] mb-1.5">
-          <div class="flex items-center gap-1.5">
-            <span>今日匯率 (1 JPY)</span>
-            <button onclick="fetchLiveRate(true)" class="bg-[#EFE5D1] hover:bg-[#E5D6B8] border border-[#4A3728] text-[#4A3728] text-[10px] px-2 py-0.5 rounded-full font-bold transition">
-              🔄 更新
-            </button>
-          </div>
-          <span>累計總消費 (預估實拿)</span>
-        </div>
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm font-black text-[#6B8E6E]">¥1 = NT$</span>
-              <input id="rate-input" type="number" step="0.0001" value="0.21"
+      <!-- 匯率 & 總覽 -->
+      <div class="dn-card p-4 mt-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 text-[12px] font-bold text-[color:var(--ink-soft)]">
+              <span>今日匯率</span>
+              <button onclick="fetchLiveRate(true)" class="dn-btn bg-[color:var(--oat)] text-[11px] px-2 py-0.5">↻ 更新</button>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1.5">
+              <span class="font-num text-[14px] font-semibold text-[color:var(--forest)]">¥1 = NT$</span>
+              <input id="rate-input" type="number" step="0.0001" inputmode="decimal" value="0.21"
                 onchange="updateRate(this.value)"
-                class="w-24 bg-[#FAF6EE] border-2 border-[#4A3728] rounded-xl px-2 py-1 text-center font-black text-[#4A3728] text-base focus:outline-none focus:bg-[#FFF8E7]" />
+                class="font-num w-[86px] bg-[color:var(--oat)] border-[1.5px] border-[#231F20] rounded-xl px-2 py-1 text-center font-semibold text-[16px] focus:outline-none focus:bg-[color:var(--marsh)]" />
             </div>
-            <div id="rate-status" class="text-[10px] font-bold text-[#7C6350] mt-1">正在讀取今日即時匯率...</div>
+            <div id="rate-status" class="text-[11px] font-medium text-[color:var(--ink-faint)] mt-1.5">正在讀取今日即時匯率...</div>
           </div>
-          <div class="text-right">
-            <div id="total-spent-twd" class="text-xl font-black text-[#4A3728]">NT$ 0</div>
-            <div id="total-reward-twd" class="inline-block bg-[#E3EFE4] border border-[#6B8E6E] text-[#3E6342] text-[11px] font-bold px-2 py-0.5 rounded-full mt-0.5">
-              🍢 預估回饋 NT$ 0
-            </div>
+          <div class="text-right shrink-0">
+            <div class="text-[12px] font-bold text-[color:var(--ink-soft)]">累計總消費</div>
+            <div id="total-spent-twd" class="font-num text-[22px] font-bold leading-tight mt-1">NT$ 0</div>
+            <div id="total-reward-twd" class="dn-pill bg-[color:var(--forest-light)] text-[color:var(--forest)] text-[11px] px-2 py-1 mt-1">預估回饋 NT$ 0</div>
           </div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- 分頁切換標籤 -->
-  <nav class="max-w-lg mx-auto px-4 mt-4">
-    <div class="grid grid-cols-3 bg-[#EFE5D1] border-2 border-[#4A3728] p-1 rounded-2xl text-xs font-black gap-1">
-      <button id="tab-cards" onclick="switchTab('cards')" class="py-2.5 rounded-xl bg-[#FFFDF9] text-[#4A3728] border border-[#4A3728] shadow-[0_2px_0_#4A3728] transition">
-        💳 額度監控
-      </button>
-      <button id="tab-logs" onclick="switchTab('logs')" class="py-2.5 rounded-xl text-[#7C6350] hover:text-[#4A3728] transition">
-        🧾 明細 (<span id="log-count">0</span>)
-      </button>
-      <button id="tab-guide" onclick="switchTab('guide')" class="py-2.5 rounded-xl text-[#7C6350] hover:text-[#4A3728] transition">
-        🌲 店家攻略
-      </button>
+  <!-- ===================== Tabs ===================== -->
+  <nav class="max-w-lg mx-auto px-4 mt-4 sticky top-0 z-20 pt-2 pb-2" style="background: linear-gradient(var(--oat) 70%, rgba(249,246,240,0))">
+    <div class="grid grid-cols-3 gap-1 p-1 bg-[color:var(--oat-deep)] rounded-full border-[1.5px] border-[#231F20]">
+      <button id="tab-cards" onclick="switchTab('cards')" class="tab-btn active">額度監控</button>
+      <button id="tab-logs" onclick="switchTab('logs')" class="tab-btn">明細 (<span id="log-count">0</span>)</button>
+      <button id="tab-guide" onclick="switchTab('guide')" class="tab-btn">店家攻略</button>
     </div>
   </nav>
 
-  <!-- 主內容容器 -->
-  <main class="max-w-lg mx-auto px-4 mt-4 pb-24">
+  <!-- ===================== Main ===================== -->
+  <main class="max-w-lg mx-auto px-4 mt-2 pb-24">
 
-    <!-- 分頁 1：卡片封頂額度監控 -->
-    <section id="view-cards" class="space-y-4"></section>
+    <!-- 分頁 1：額度監控 -->
+    <section id="view-cards" class="space-y-3.5"></section>
 
-    <!-- 分頁 2：消費紀錄明細 -->
+    <!-- 分頁 2：明細 -->
     <section id="view-logs" class="hidden space-y-3">
+      <div class="dn-card overflow-hidden">
+        <img src="./img/banner-sunset.jpg" alt="" class="banner-img h-[120px]" style="object-position: center 55%" draggable="false" onerror="this.remove()" />
+        <div class="px-4 py-3">
+          <div class="font-hand text-[15px] font-bold text-[color:var(--forest)] leading-none">Spending Diary</div>
+          <div class="text-[14px] font-black mt-1">北海道刷卡日記</div>
+        </div>
+      </div>
       <div class="flex items-center justify-between px-1">
-        <span class="text-xs font-bold text-[#7C6350]">🛡️ 已開啟 10 分鐘同文去重與同額防呆</span>
-        <button onclick="clearAllLogs()" class="text-xs text-[#E07A5F] font-black hover:underline">清空全部</button>
+        <span class="text-[12px] font-bold text-[color:var(--ink-soft)]">🛡️ 10 分鐘同文去重・3 分鐘同額防呆</span>
+        <button onclick="clearAllLogs()" class="text-[12px] font-bold text-[color:var(--coral)] underline">清空全部</button>
       </div>
-      <div id="logs-container" class="space-y-3"></div>
+      <div id="logs-container" class="space-y-2.5"></div>
     </section>
 
-    <!-- 分頁 3：北海道常去店家刷卡攻略 -->
+    <!-- 分頁 3：店家攻略 -->
     <section id="view-guide" class="hidden space-y-3">
-      <div class="dino-card p-5 space-y-3.5 text-xs leading-relaxed">
-        <div class="flex items-center gap-2 border-b-2 border-dashed border-[#D8CCB8] pb-2.5">
-          <span class="text-lg">🏔️</span>
-          <h3 class="font-black text-sm text-[#4A3728]">北海道常去店家最優刷卡順序</h3>
-        </div>
-        
-        <div class="p-3 bg-[#FFF8E6] rounded-2xl border-2 border-[#4A3728]">
-          <div class="font-black text-[#4A3728] mb-0.5">🚗 Times Car Rental 租車</div>
-          <div class="text-[#634E3C]">唯一首選：<b>玉山熊本熊卡</b>（實拿 7%，封頂約 ¥39,680）。超過 4 萬日幣改刷星展 Eco（3.5%）。</div>
-        </div>
-
-        <div class="p-3 bg-[#EBF4EC] rounded-2xl border-2 border-[#4A3728]">
-          <div class="font-black text-[#2F4F32] mb-1">💊 北海道 6 大藥妝店</div>
-          <ul class="text-[#3C5E3F] list-disc pl-4 space-y-1">
-            <li><b>松本清、大國藥妝</b>：刷 <b>玉山熊本熊卡</b>（實拿 7%，限獨立門市勿在百貨內）＋ JCB/現場折扣券。</li>
-            <li><b>札幌藥妝</b>：結帳刷 <b>JCB 條碼</b>（滿 ¥5,000 折 5%！）＋ <b>星展 Eco</b>（3.5%）或吉鶴卡。</li>
-            <li><b>鶴羽、Sundrug、Kokumin</b>：不在熊本熊名單，刷 <b>星展 Eco</b>（3.5%）＋ JCB 滿萬折 3~7% 券。</li>
-          </ul>
-        </div>
-
-        <div class="p-3 bg-[#EAF3F8] rounded-2xl border-2 border-[#4A3728]">
-          <div class="font-black text-[#2B4C5E] mb-0.5">🍽️ 一般餐廳 / 新千歲機場餐廳</div>
-          <div class="text-[#3A5D70]">首選 <b>星展 Eco 卡</b>（登錄 12 月星饗世界海外餐廳 10% + 卡片 3.5% = <b>最高 13.5%</b>，每日限最高額 1 筆）。伴手禮店改刷星展 3.5% 或 PayPay 5%。</div>
-        </div>
-
-        <div class="p-3 bg-[#F6EFE6] rounded-2xl border-2 border-[#4A3728]">
-          <div class="font-black text-[#4A3728] mb-1">🏪 超商（7-11 / Lawson / 全家）</div>
-          <ul class="text-[#634E3C] list-disc pl-4 space-y-1">
-            <li><b>7-11 單筆滿 ¥1,500</b>：刷 <b>星展 Eco</b>（MC 官網啟用回饋 ¥150 + 3.5% = <b>13.5%</b>）。</li>
-            <li><b>未滿 ¥1,500 / Lawson / 全家</b>：用 <b>玉山 Wallet (PayPay)</b> 實拿 5%。</li>
-          </ul>
-        </div>
-
-        <div class="p-3 bg-[#FCEEEB] rounded-2xl border-2 border-[#4A3728]">
-          <div class="font-black text-[#6E3528] mb-1">🛍️ UNIQLO / GU / DAISO / 電器 / Outlet / 大丸</div>
-          <ul class="text-[#7D4133] list-disc pl-4 space-y-1">
-            <li><b>UNIQLO、GU、Bic Camera、唐吉軻德</b>：優先用 <b>玉山熊本熊卡</b>（實拿 7%）；Bic 滿 3 萬或 Donki 滿 1 萬且熊本熊額度滿時，改用 <b>星展 Eco</b>（MC 特店回饋）。</li>
-            <li><b>DAISO 大創</b>：用 <b>玉山 Wallet (PayPay)</b> 實拿 5%。</li>
-            <li><b>AEON / PARCO / 北廣島三井 Outlet</b>：百貨內店鋪易被排除在熊本熊外！AEON 刷 <b>聯邦吉鶴</b>（4%），PARCO 與 Outlet 一般櫃位刷 <b>星展 Eco</b>（3.5%）。</li>
-            <li><b>大丸札幌店</b>：若男友有 <b>國泰 CUBE Visa</b> 切「趣旅行」滿 2 萬日幣最高 10% + 3.3%。</li>
-          </ul>
+      <div class="dn-card overflow-hidden">
+        <img src="./img/banner-meadow.jpg" alt="" onerror="this.remove()" class="banner-img h-[160px]" style="object-position: center 18%" draggable="false" />
+        <div class="p-4">
+          <div class="font-hand text-[15px] font-bold text-[color:var(--forest)] leading-none">Hokkaido Route Note</div>
+          <h3 class="font-black text-[16px] mt-1">北海道常去店家最優刷卡順序</h3>
+          <p class="text-[12px] text-[color:var(--ink-soft)] mt-0.5">結帳前打開看一眼，Quokka 幫你排好順序了</p>
         </div>
       </div>
-    </section>
 
+      <div class="dn-card p-4 text-[13px] leading-relaxed relative mt-5">
+        <span class="char-slot absolute right-2 -top-6 w-[68px] h-[68px] pointer-events-none" data-char="flower" data-cls="w-full h-full"></span>
+        <div class="flex items-center gap-2 mb-1.5 pr-16">
+          <span class="dn-pill bg-[color:var(--butter)] text-[11px] px-2 py-1">🚗 租車</span>
+          <span class="font-black">Times Car Rental</span>
+        </div>
+        <p class="text-[color:var(--ink-soft)]">唯一首選：<b class="ck ck-esun_kumamon">玉山熊本熊卡</b>（實拿 7%，封頂約 ¥39,680）。超過 4 萬日幣改刷<b class="ck ck-dbs_eco">星展 Eco</b>（3.5%）。</p>
+      </div>
+
+      <div class="dn-card p-4 text-[13px] leading-relaxed relative mt-5">
+        <span class="char-slot absolute right-2 -top-6 w-[68px] h-[68px] pointer-events-none" data-char="bubble" data-cls="w-full h-full"></span>
+        <div class="flex items-center gap-2 mb-1.5 pr-16">
+          <span class="dn-pill bg-[color:var(--forest-light)] text-[11px] px-2 py-1">💊 藥妝</span>
+          <span class="font-black">北海道 6 大藥妝店</span>
+        </div>
+        <ul class="text-[color:var(--ink-soft)] list-disc pl-4 space-y-1">
+          <li><b class="text-[color:var(--ink)]">松本清、大國藥妝</b>：刷 <b class="ck ck-esun_kumamon">玉山熊本熊卡</b>（實拿 7%，限獨立門市勿在百貨內）＋ JCB/現場折扣券。</li>
+          <li><b class="text-[color:var(--ink)]">札幌藥妝</b>：結帳刷 <b class="text-[color:var(--ink)]">JCB 條碼</b>（滿 ¥5,000 折 5%！）＋ <b class="ck ck-dbs_eco">星展 Eco</b>（3.5%）或<b class="ck ck-ubot_jiho">吉鶴卡</b>。</li>
+          <li><b class="text-[color:var(--ink)]">鶴羽、Sundrug、Kokumin</b>：不在<b class="ck ck-esun_kumamon">熊本熊</b>名單，刷 <b class="ck ck-dbs_eco">星展 Eco</b>（3.5%）＋ JCB 滿萬折 3~7% 券。</li>
+        </ul>
+      </div>
+
+      <div class="dn-card p-4 text-[13px] leading-relaxed relative mt-5">
+        <span class="char-slot absolute right-2 -top-6 w-[68px] h-[68px] pointer-events-none" data-char="pasta" data-cls="w-full h-full"></span>
+        <div class="flex items-center gap-2 mb-1.5 pr-16">
+          <span class="dn-pill bg-[#E4EEF4] text-[11px] px-2 py-1">🍽️ 餐廳</span>
+          <span class="font-black">一般餐廳 / 新千歲機場餐廳</span>
+        </div>
+        <p class="text-[color:var(--ink-soft)]">首選 <b class="ck ck-dbs_eco">星展 Eco 卡</b>（登錄 12 月星饗世界海外餐廳 10% + 卡片 3.5% = <b class="text-[color:var(--ink)]">最高 13.5%</b>，每日限最高額 1 筆）。伴手禮店改刷<b class="ck ck-dbs_eco">星展</b> 3.5% 或 <b class="ck ck-esun_paypay">PayPay</b> 5%。</p>
+      </div>
+
+      <div class="dn-card p-4 text-[13px] leading-relaxed relative mt-5">
+        <span class="char-slot absolute right-2 -top-6 w-[68px] h-[68px] pointer-events-none" data-char="snack" data-cls="w-full h-full"></span>
+        <div class="flex items-center gap-2 mb-1.5 pr-16">
+          <span class="dn-pill bg-[color:var(--quokka-light)] text-[11px] px-2 py-1">🏪 超商</span>
+          <span class="font-black">7-11 / Lawson / 全家</span>
+        </div>
+        <ul class="text-[color:var(--ink-soft)] list-disc pl-4 space-y-1">
+          <li><b class="text-[color:var(--ink)]">7-11 單筆滿 ¥1,500</b>：刷 <b class="ck ck-dbs_eco">星展 Eco</b>（MC 官網啟用回饋 ¥150 + 3.5% = <b class="text-[color:var(--ink)]">13.5%</b>）。</li>
+          <li><b class="text-[color:var(--ink)]">未滿 ¥1,500 / Lawson / 全家</b>：用 <b class="ck ck-esun_paypay">玉山 Wallet (PayPay)</b> 實拿 5%。</li>
+        </ul>
+      </div>
+
+      <div class="dn-card p-4 text-[13px] leading-relaxed relative mt-5">
+        <span class="char-slot absolute right-2 -top-6 w-[68px] h-[68px] pointer-events-none" data-char="sweater" data-cls="w-full h-full"></span>
+        <div class="flex items-center gap-2 mb-1.5 pr-16">
+          <span class="dn-pill bg-[color:var(--coral-light)] text-[11px] px-2 py-1">🛍️ 購物</span>
+          <span class="font-black">UNIQLO / GU / DAISO / 電器 / Outlet / 大丸</span>
+        </div>
+        <ul class="text-[color:var(--ink-soft)] list-disc pl-4 space-y-1">
+          <li><b class="text-[color:var(--ink)]">UNIQLO、GU、Bic Camera、唐吉軻德</b>：優先用 <b class="ck ck-esun_kumamon">玉山熊本熊卡</b>（實拿 7%）；Bic 滿 3 萬或 Donki 滿 1 萬且<b class="ck ck-esun_kumamon">熊本熊</b>額度滿時，改用 <b class="ck ck-dbs_eco">星展 Eco</b>（MC 特店回饋）。</li>
+          <li><b class="text-[color:var(--ink)]">DAISO 大創</b>：用 <b class="ck ck-esun_paypay">玉山 Wallet (PayPay)</b> 實拿 5%。</li>
+          <li><b class="text-[color:var(--ink)]">AEON / PARCO / 北廣島三井 Outlet</b>：百貨內店鋪易被排除在<b class="ck ck-esun_kumamon">熊本熊</b>外！AEON 刷 <b class="ck ck-ubot_jiho">聯邦吉鶴</b>（4%），PARCO 與 Outlet 一般櫃位刷 <b class="ck ck-dbs_eco">星展 Eco</b>（3.5%）。</li>
+          <li><b class="text-[color:var(--ink)]">大丸札幌店</b>：若男友有 <b class="ck ck-cathay_cube">國泰 CUBE Visa</b> 切「趣旅行」滿 2 萬日幣最高 10% + 3.3%。</li>
+        </ul>
+      </div>
+
+      <div class="flex items-end justify-center gap-2 pt-2 opacity-90">
+        <svg class="w-6 h-6" aria-hidden="true"><use href="#deco-leaf"/></svg>
+        <span class="char-slot w-24 h-24" data-char="clover" data-cls="w-24 h-24"></span>
+        <svg class="w-6 h-6 -scale-x-100" aria-hidden="true"><use href="#deco-leaf"/></svg>
+      </div>
+    </section>
   </main>
 
-  <!-- 底部懸浮棉花糖新增按鈕 -->
-  <div class="fixed bottom-5 right-5 z-30">
-    <button onclick="openAddModal()" class="dino-btn bg-[#6B8E6E] hover:bg-[#5D7F60] text-white font-black rounded-full px-5 py-3.5 flex items-center gap-2 text-sm">
-      <span class="bg-[#FFFDF9] text-[#4A3728] w-6 h-6 rounded-full border-2 border-[#4A3728] flex items-center justify-center text-base leading-none">＋</span>
+  <!-- ===================== FAB ===================== -->
+  <div class="fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 18px)">
+    <button onclick="openAddModal()" class="dn-btn bg-[#231F20] text-[color:var(--marsh)] pl-2 pr-4 py-2 flex items-center gap-2 text-[14px]">
+      <span class="w-9 h-9 rounded-full bg-white border-[1.5px] border-[#231F20] flex items-center justify-center overflow-hidden">
+        <span class="char-slot w-9 h-9" data-char="memo" data-cls="w-9 h-9"></span>
+      </span>
       <span>記一筆 / 貼上通知</span>
     </button>
   </div>
 
-  <!-- 疑似重複消費確認 Modal -->
-  <div id="dup-modal" class="fixed inset-0 bg-[#4A3728]/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="dino-card w-full max-w-sm p-5">
-      <div class="flex items-center gap-2 text-[#E07A5F] font-black text-base mb-2">
-        <span class="text-xl">🐻</span>
-        <span>Bobo 提醒：疑似重複通知！</span>
+  <!-- ===================== 疑似重複 Modal ===================== -->
+  <div id="dup-modal" class="fixed inset-0 overlay z-50 hidden flex items-center justify-center p-4">
+    <div class="dn-card w-full max-w-sm overflow-hidden sheet-enter relative">
+      <img src="./img/banner-flag.jpg" alt="" onerror="this.remove()" class="banner-img h-[150px]" style="object-position: center 45%" draggable="false" />
+      <div class="p-5 pt-4">
+      <div class="text-center">
+        <div class="flex items-center justify-center gap-1.5"><span class="char-slot w-9 h-9" data-char="siren" data-cls="w-9 h-9"></span><span class="font-hand text-[16px] font-bold text-[color:var(--coral)] leading-none">Double Marsh?!</span></div>
+        <div class="font-black text-[17px] mt-1">疑似重複通知！</div>
       </div>
-      <p class="text-xs text-[#634E3C] leading-relaxed mb-3 font-medium">
-        剛才 3 分鐘內已有一筆金額相近的消費紀錄（可能是 LINE 與銀行 App 同時推播同一筆刷卡）：
+      <p class="text-[12px] text-[color:var(--ink-soft)] leading-relaxed mt-2 mb-3 text-center">
+        3 分鐘內同一張卡已有一筆金額相近的紀錄<br/>（常見於 LINE 與銀行 App 同時推播）
       </p>
-      <div id="dup-compare-box" class="bg-[#FAF6EE] rounded-2xl p-3 text-xs space-y-2 mb-4 border-2 border-[#4A3728]"></div>
+      <div id="dup-compare-box" class="dn-box p-3 text-[12px] space-y-2 mb-4"></div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="dismissDuplicate()" class="dino-btn py-2.5 rounded-xl bg-[#EFE5D1] text-[#4A3728] font-black text-xs">
-          略過（不重複記）
-        </button>
-        <button onclick="forceAddDuplicate()" class="dino-btn py-2.5 rounded-xl bg-[#6B8E6E] text-white font-black text-xs">
-          這是新消費，寫入
-        </button>
+        <button onclick="dismissDuplicate()" class="dn-btn py-2.5 bg-white text-[13px]">略過（不重複記）</button>
+        <button onclick="forceAddDuplicate()" class="dn-btn py-2.5 bg-[color:var(--forest)] text-white text-[13px]">這是新消費，寫入</button>
+      </div>
       </div>
     </div>
   </div>
 
-  <!-- 新增消費 / 通知解析 Modal -->
-  <div id="add-modal" class="fixed inset-0 bg-[#4A3728]/60 backdrop-blur-xs z-40 hidden flex items-end sm:items-center justify-center">
-    <div class="bg-[#FFFDF9] border-t-[3px] sm:border-[3px] border-[#4A3728] w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 pb-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+  <!-- ===================== 新增消費 Modal ===================== -->
+  <div id="add-modal" class="fixed inset-0 overlay z-40 hidden flex items-end sm:items-center justify-center">
+    <div class="sheet-enter bg-white border-t-[1.5px] sm:border-[1.5px] border-[#231F20] w-full max-w-lg rounded-t-[28px] sm:rounded-[28px] p-5 max-h-[90vh] overflow-y-auto" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px)">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-black text-[#4A3728] flex items-center gap-2">
-          <span>🍢</span>
-          <span>新增消費紀錄</span>
-        </h2>
-        <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-[#EFE5D1] border-2 border-[#4A3728] text-[#4A3728] flex items-center justify-center font-black">✕</button>
+        <div class="flex items-center gap-2">
+          <span class="char-slot w-12 h-12 overflow-hidden" data-char="memo" data-cls="w-12 h-12"></span>
+          <div>
+            <div class="font-hand text-[14px] font-bold text-[color:var(--forest)] leading-none">New Record</div>
+            <h2 class="text-[18px] font-black leading-tight">新增消費紀錄</h2>
+          </div>
+        </div>
+        <button onclick="closeAddModal()" class="dn-btn w-8 h-8 bg-[color:var(--oat)] flex items-center justify-center text-[13px]">✕</button>
       </div>
 
-      <!-- 模式切換 -->
-      <div class="grid grid-cols-2 bg-[#EFE5D1] border-2 border-[#4A3728] p-1 rounded-2xl text-xs font-black mb-4 gap-1">
-        <button id="mode-manual-btn" onclick="setAddMode('manual')" class="py-2 rounded-xl bg-[#FFFDF9] text-[#4A3728] border border-[#4A3728]">手動記帳</button>
-        <button id="mode-parse-btn" onclick="setAddMode('parse')" class="py-2 rounded-xl text-[#7C6350]">📋 貼上刷卡通知解析</button>
+      <div class="grid grid-cols-2 gap-1 p-1 bg-[color:var(--oat-deep)] rounded-full border-[1.5px] border-[#231F20] mb-4">
+        <button id="mode-manual-btn" onclick="setAddMode('manual')" class="tab-btn active">手動記帳</button>
+        <button id="mode-parse-btn" onclick="setAddMode('parse')" class="tab-btn">📋 貼上通知解析</button>
       </div>
 
-      <!-- 智慧貼上解析區塊 -->
-      <div id="parse-box" class="hidden mb-4 bg-[#FFF8E6] border-2 border-[#4A3728] rounded-2xl p-3.5">
-        <label class="block text-xs font-black text-[#4A3728] mb-1.5">貼上銀行 LINE 通知、App 推播或簡訊（自動分辨 TWD / JPY）：</label>
+      <div id="parse-box" class="hidden mb-4 dn-box p-3.5" style="background: var(--marsh)">
+        <label class="label">貼上銀行 LINE 通知、App 推播或簡訊（自動分辨 TWD / JPY）</label>
         <textarea id="raw-notification" rows="3" placeholder="例如：玉山信用卡消費通知 消費金額 TWD$ 3301元 卡別：熊本熊日圓... 商店名稱：SQ MITSUBISHIUNITED RE"
-          class="w-full rounded-xl border-2 border-[#4A3728] bg-white p-2.5 text-xs font-medium focus:outline-none"></textarea>
+          class="w-full rounded-xl border-[1.5px] border-[#231F20] bg-white p-2.5 text-[13px] font-medium focus:outline-none"></textarea>
         <div class="flex items-center justify-between mt-2.5">
-          <button type="button" onclick="fillSampleText()" class="text-xs text-[#6B8E6E] font-black underline">填入測試範例</button>
-          <button type="button" onclick="parseAndFill()" class="dino-btn bg-[#F7D468] text-[#4A3728] text-xs font-black px-3.5 py-1.5 rounded-xl">
-            ⚡ 立即解析並帶入
-          </button>
+          <button type="button" onclick="fillSampleText()" class="text-[12px] text-[color:var(--forest)] font-bold underline">填入測試範例</button>
+          <button type="button" onclick="parseAndFill()" class="dn-btn bg-[color:var(--butter)] text-[12px] px-3.5 py-1.5">⚡ 解析並帶入</button>
         </div>
       </div>
 
-      <!-- 表單欄位 -->
       <form id="tx-form" onsubmit="submitTransaction(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-black text-[#4A3728] mb-1">選擇刷卡卡片</label>
-          <select id="input-card" class="w-full rounded-xl border-2 border-[#4A3728] bg-[#FAF6EE] px-3 py-2.5 text-sm font-bold text-[#4A3728] focus:outline-none"></select>
+          <label class="label">選擇刷卡卡片</label>
+          <select id="input-card" class="dn-input"></select>
         </div>
-
         <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-xs font-black text-[#4A3728] mb-1">幣別</label>
-            <select id="input-currency" onchange="updateConvertedPreview()" class="w-full rounded-xl border-2 border-[#4A3728] bg-[#FAF6EE] px-2.5 py-2.5 text-sm font-black text-[#4A3728] focus:outline-none">
-              <option value="JPY">JPY 日幣 ¥</option>
-              <option value="TWD">TWD 台幣 NT$</option>
+            <label class="label">幣別</label>
+            <select id="input-currency" onchange="updateConvertedPreview()" class="dn-input">
+              <option value="JPY">JPY ¥</option>
+              <option value="TWD">TWD NT$</option>
             </select>
           </div>
           <div class="col-span-2">
-            <label class="block text-xs font-black text-[#4A3728] mb-1">消費金額</label>
-            <input id="input-amount" type="number" step="any" required placeholder="例如 15000" oninput="updateConvertedPreview()"
-              class="w-full rounded-xl border-2 border-[#4A3728] bg-[#FAF6EE] px-3 py-2.5 text-sm font-black text-[#4A3728] focus:outline-none" />
+            <label class="label">消費金額</label>
+            <input id="input-amount" type="number" step="any" inputmode="decimal" required placeholder="例如 15000" oninput="updateConvertedPreview()" class="dn-input font-num" />
           </div>
         </div>
-
         <div>
-          <label class="block text-xs font-black text-[#4A3728] mb-1">店家 / 消費項目</label>
-          <input id="input-merchant" type="text" required placeholder="例如：Times Car Rental、札幌藥妝、7-11"
-            class="w-full rounded-xl border-2 border-[#4A3728] bg-[#FAF6EE] px-3 py-2.5 text-sm font-bold text-[#4A3728] focus:outline-none" />
+          <label class="label">店家 / 消費項目</label>
+          <input id="input-merchant" type="text" required placeholder="例如：Times Car Rental、札幌藥妝、7-11" class="dn-input" />
         </div>
-
-        <div class="bg-[#EFE5D1] border-2 border-[#4A3728] rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
-          <span class="text-[#634E3C] font-bold">折合計入額度（同步換算）：</span>
-          <span id="preview-twd" class="font-black text-[#4A3728] text-sm">NT$ 0 (約 ¥0)</span>
+        <div class="dn-box px-3.5 py-2.5 flex items-center justify-between text-[12px]">
+          <span class="text-[color:var(--ink-soft)] font-bold">折合計入額度</span>
+          <span id="preview-twd" class="font-num font-semibold text-[15px]">NT$ 0 (約 ¥0)</span>
         </div>
-
-        <button type="submit" class="dino-btn w-full bg-[#4A3728] hover:bg-[#3A2B1F] text-[#FFFDF9] font-black py-3.5 rounded-2xl text-sm">
-          確認儲存這筆消費 🍢
-        </button>
+        <button type="submit" class="dn-btn w-full bg-[#231F20] text-[color:var(--marsh)] py-3.5 text-[15px]">確認儲存這筆消費</button>
       </form>
     </div>
   </div>
 
-  <!-- iOS 捷徑設定教學 Modal -->
-  <div id="shortcut-modal" class="fixed inset-0 bg-[#4A3728]/60 backdrop-blur-xs z-40 hidden flex items-end sm:items-center justify-center">
-    <div class="bg-[#FFFDF9] border-t-[3px] sm:border-[3px] border-[#4A3728] w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 pb-8 max-h-[88vh] overflow-y-auto shadow-2xl">
+  <!-- ===================== 捷徑 / 設定 Modal ===================== -->
+  <div id="shortcut-modal" class="fixed inset-0 overlay z-40 hidden flex items-end sm:items-center justify-center">
+    <div class="sheet-enter bg-white border-t-[1.5px] sm:border-[1.5px] border-[#231F20] w-full max-w-lg rounded-t-[28px] sm:rounded-[28px] p-5 max-h-[88vh] overflow-y-auto" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px)">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-black text-[#4A3728]">⚡ iOS 捷徑與防重複機制</h2>
-        <button onclick="closeShortcutModal()" class="w-8 h-8 rounded-full bg-[#EFE5D1] border-2 border-[#4A3728] text-[#4A3728] flex items-center justify-center font-black">✕</button>
+        <h2 class="text-[18px] font-black">⚡ iOS 捷徑與設定</h2>
+        <button onclick="closeShortcutModal()" class="dn-btn w-8 h-8 bg-[color:var(--oat)] flex items-center justify-center text-[13px]">✕</button>
       </div>
 
-      <div class="bg-[#FAF6EE] border-2 border-[#4A3728] rounded-2xl p-3 mb-3.5">
-        <div class="text-[11px] font-black text-[#7C6350] mb-1">你的專屬捷徑跳轉網址前綴：</div>
+      <img src="./img/banner-night.jpg" alt="" class="w-full h-[130px] object-cover rounded-2xl border-[1.5px] border-[#231F20] mb-3.5" draggable="false" onerror="this.remove()" />
+
+      <div class="dn-box p-3 mb-3.5">
+        <div class="text-[12px] font-bold text-[color:var(--ink-soft)] mb-1.5">你的專屬捷徑跳轉網址前綴</div>
         <div class="flex items-center gap-2">
-          <code id="shortcut-url-preview" class="flex-1 bg-white border border-[#4A3728] rounded-xl px-2.5 py-1.5 text-[11px] text-[#4A3728] font-mono overflow-x-auto whitespace-nowrap"></code>
-          <button onclick="copyShortcutUrl()" class="dino-btn bg-[#F7D468] text-[#4A3728] text-xs font-black px-3 py-1.5 rounded-xl shrink-0">複製</button>
+          <code id="shortcut-url-preview" class="no-scrollbar flex-1 bg-white border-[1.5px] border-[#231F20] rounded-xl px-2.5 py-1.5 text-[11px] font-mono overflow-x-auto whitespace-nowrap"></code>
+          <button onclick="copyShortcutUrl()" class="dn-btn bg-[color:var(--butter)] text-[12px] px-3 py-1.5 shrink-0">複製</button>
         </div>
       </div>
 
-      <div class="space-y-2.5 text-xs text-[#634E3C] leading-relaxed font-medium">
-        <div class="font-black text-[#4A3728]">📍 1. 人在日本才觸發條件：</div>
+      <div class="space-y-2.5 text-[13px] text-[color:var(--ink-soft)] leading-relaxed">
+        <div class="font-black text-[color:var(--ink)]">📍 1. 人在日本才觸發</div>
         <p>在自動化最上方加入 <b>Get Current Location</b>（Nearest Kilometer）→ 加入 <b>If Region is Japan</b>（或 <b>日本</b>），把後面的網址跳轉包進這個 If 裡面即可。</p>
-        <div class="font-black text-[#4A3728] pt-1">💱 2. 自動抓當天即時匯率：</div>
+        <div class="font-black text-[color:var(--ink)] pt-1">💱 2. 自動抓當天即時匯率</div>
         <p>每次開啟網頁都會自動抓取當日最新 JPY → TWD 匯率並儲存（離線時自動沿用最近一次匯率）。</p>
+        <div class="font-black text-[color:var(--ink)] pt-1">🛡️ 3. 雙重防重複</div>
+        <p>10 分鐘內相同通知文字直接略過；3 分鐘內同卡、折合台幣差 ≤ 5 元會跳出確認視窗。</p>
       </div>
+
     </div>
   </div>
 
   <script>
-    // 2026-12 最新卡片設定資料（Dinotaeng 森林配色）
+    // ===================== 2026-12 最新卡片設定 =====================
     const CARDS = [
       {
         id: 'esun_kumamon',
+        brand: '#C9151E',   // 卡面主色（攻略頁卡名、標籤文字）
         name: '玉山 熊本熊卡',
-        subtitle: '指定商店 8.5% (實拿 7%)',
-        badgeBg: 'bg-[#F7D468] text-[#4A3728]',
-        barColor: 'bg-[#E9B949]',
+        subtitle: '指定商店 8.5%（實拿 7%）',
+        tagBg: '#F6D97A',
+        barColor: '#E3B23C',
         netRate: 0.07,
         capTwd: 8333,
-        note: '含 Times租車、Bic、唐吉、松本清、大國、UQ/GU (限獨立門市)'
+        note: '含 Times 租車、Bic Camera、唐吉軻德、松本清、大國藥妝、UNIQLO/GU（限獨立門市）'
       },
       {
         id: 'esun_paypay',
+        brand: '#00968F',   // 卡面主色（攻略頁卡名、標籤文字）
         name: '玉山 Wallet PayPay',
-        subtitle: '3.5% + 免手續費 (實拿 5%)',
-        badgeBg: 'bg-[#E6D7F2] text-[#4A3728]',
-        barColor: 'bg-[#B18FCF]',
+        subtitle: '3.5% + 免海外手續費（實拿 5%）',
+        tagBg: '#E7DDF3',
+        barColor: '#A68BC9',
         netRate: 0.05,
         capTwd: 2857,
-        note: '適合超商小額、大創、市場小吃、無法刷卡的店家'
+        note: '超商小額、大創、市場小吃、無法刷卡的店家'
       },
       {
         id: 'dbs_eco',
+        brand: '#2F6B3F',   // 卡面主色（攻略頁卡名、標籤文字）
         name: '星展 Eco 永續卡',
-        subtitle: '日韓實體 5% (實拿 3.5%)',
-        badgeBg: 'bg-[#CBE3CD] text-[#2F4F32]',
-        barColor: 'bg-[#6B8E6E]',
+        subtitle: '日韓實體 5%（實拿 3.5%）',
+        tagBg: '#D6E7D1',
+        barColor: '#4E7B55',
         netRate: 0.035,
         capTwd: 15000,
-        note: '餐廳疊加10%最高13.5%、7-11滿¥1500折¥150、超市/加油/Outlet'
+        note: '餐廳疊加 12 月星饗世界 10% 最高 13.5%、7-11 單筆滿 ¥1,500 回饋 ¥150、超市/加油/Outlet'
       },
       {
         id: 'ubot_jiho',
+        brand: '#A87814',   // 卡面主色（攻略頁卡名、標籤文字）
         name: '聯邦 吉鶴卡',
-        subtitle: '熱門商店加碼 3% (實拿 4%)',
-        badgeBg: 'bg-[#F7CFC6] text-[#6E3528]',
-        barColor: 'bg-[#E07A5F]',
+        subtitle: '熱門商店加碼 3%（實拿 4%）',
+        tagBg: '#F8D8CE',
+        barColor: '#E07A5F',
         netRate: 0.04,
         capTwd: 20000,
         note: 'AEON、三大超商、三越/高島屋、札幌藥妝配 JCB 5% 券'
       },
       {
         id: 'ctbc_linepay',
+        brand: '#05A84B',   // 卡面主色（攻略頁卡名、標籤文字）
         name: '中信 LINE Pay 卡',
-        subtitle: '週二登錄加碼 5% (實拿 3.5%)',
-        badgeBg: 'bg-[#D7E8BA] text-[#3B4D21]',
-        barColor: 'bg-[#8CB369]',
+        subtitle: '週二登錄加碼 5%（實拿 3.5%）',
+        tagBg: '#DDEBC6',
+        barColor: '#7FA65A',
         netRate: 0.035,
         capTwd: 9090,
         note: '需每週二搶登錄且當月海外實體滿 NT$3,000'
       },
       {
         id: 'taishin_richart',
-        name: '台新 Richart (玩旅刷)',
-        subtitle: '海外 3.3% 無上限 (實拿 1.8%)',
-        badgeBg: 'bg-[#EFE5D1] text-[#4A3728]',
-        barColor: 'bg-[#8D745E]',
+        brand: '#2B3A8C',   // 卡面主色（攻略頁卡名、標籤文字）
+        name: '台新 Richart（玩旅刷）',
+        subtitle: '海外 3.3% 無上限（實拿 1.8%）',
+        tagBg: '#F3E4D2',
+        barColor: '#C8925F',
         netRate: 0.018,
         capTwd: null,
         note: 'App 切換「玩旅刷」，其他卡封頂後的無腦備用主力'
       },
       {
         id: 'cathay_cube',
-        name: '國泰 CUBE (趣旅行)',
-        subtitle: '海外實體 3~3.3% 無上限 (實拿 1.5~1.8%)',
-        badgeBg: 'bg-[#CBE4E2] text-[#264D4B]',
-        barColor: 'bg-[#5B9A96]',
+        brand: '#0A7FA8',   // 卡面主色（攻略頁卡名、標籤文字）
+        name: '國泰 CUBE（趣旅行）',
+        subtitle: '海外實體 3~3.3% 無上限（實拿 1.5~1.8%）',
+        tagBg: '#D3E8E6',
+        barColor: '#5B9A96',
         netRate: 0.015,
         capTwd: null,
-        note: '男友主力備援卡；Visa卡別在大丸百貨滿2萬日幣最高加碼10%'
+        note: '男友主力備援卡；Visa 卡別在大丸百貨滿 2 萬日幣最高加碼 10%'
       }
     ];
+
+    // 依 CARDS.brand 產生 .ck-卡片id 的文字顏色
+    (function injectBrandColors() {
+      const st = document.createElement('style');
+      st.textContent = CARDS.map(c => `.ck-${c.id}{color:${c.brand}}`).join(' ');
+      document.head.appendChild(st);
+    })();
+
+    // ===================== 狀態（沿用舊版 localStorage key，既有資料不會遺失） =====================
+    function safeJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || fallback); } catch (e) { return JSON.parse(fallback); }
+    }
 
     let state = {
       rate: parseFloat(localStorage.getItem('jp_card_rate')) || 0.21,
       rateUpdatedAt: localStorage.getItem('jp_card_rate_date') || '',
-      transactions: JSON.parse(localStorage.getItem('jp_card_txs') || '[]'),
-      recentHashes: JSON.parse(localStorage.getItem('jp_card_hashes') || '[]')
+      transactions: safeJson('jp_card_txs', '[]'),
+      recentHashes: safeJson('jp_card_hashes', '[]')
     };
 
     let pendingDuplicateTx = null;
@@ -452,6 +608,49 @@
       localStorage.setItem('jp_card_hashes', JSON.stringify(state.recentHashes));
     }
 
+    // ===================== 角色插畫（向量 / PNG 切換） =====================
+    // 角色圖片（放在 ./img/，APNG 會自動播放動畫）
+    const ART = {
+      hero: 'quokka-blanket.png',    // 頁首：Quokka + Marsh 裹紅毯
+      memo: 'quokka-memo.png',       // 記帳按鈕 / 新增視窗：拿筆記本
+      hug: 'quokka-hug.png',         // 一般提示：抱 Marsh
+      party: 'quokka-party.png',     // 記帳成功：拉炮
+      relax: 'quokka-relax.png',     // 已略過重複：躺椅放輕鬆
+      oops: 'quokka-oops.png',       // 封頂 / 錯誤：拉彈弓
+      siren: 'marsh-siren.png',      // 快滿 / 疑似重複：Marsh 頂警示燈
+      maracas: 'quokka-maracas.png', // 無上限卡：搖沙鈴
+      chicken: 'marsh-chicken.png',  // 明細空白：Marsh 啃雞腿
+      clover: 'quokka-clover.png',   // 攻略頁尾：幸運草
+      flower: 'quokka-flower.png',   // 攻略・租車：路邊聞花
+      bubble: 'quokka-bubble.png',   // 攻略・藥妝：吹泡泡
+      pasta: 'quokka-pasta.gif',     // 攻略・餐廳：煮義大利麵
+      snack: 'marsh-snack.png',      // 攻略・超商：Marsh 吃點心
+      sweater: 'quokka-sweater.png'  // 攻略・購物：紅毛衣
+    };
+    // 動態 APNG 四周留白多，小尺寸時加 art-tight 放大裁切
+    const TIGHT = ['memo', 'hug', 'clover', 'chicken', 'party', 'relax', 'siren'];
+
+    function charHTML(name, cls = '') {
+      const file = ART[name] || ART.hero;
+      const tight = TIGHT.includes(name) ? ' art-tight' : '';
+      return `<img src="./img/${file}" alt="" class="char${tight} ${cls}" draggable="false" onerror="artFallback(this)" />`;
+    }
+
+    // 圖片讀不到（例如 img/ 資料夾沒一起上傳）時，改顯示小圓圖示，避免一片空白
+    function artFallback(img) {
+      const span = document.createElement('span');
+      span.className = 'art-fallback ' + img.className.replace(/\bchar\b|\bart-tight\b/g, '');
+      span.textContent = '🐾';
+      img.replaceWith(span);
+    }
+
+    function paintCharSlots() {
+      document.querySelectorAll('.char-slot').forEach(slot => {
+        slot.innerHTML = charHTML(slot.dataset.char, slot.dataset.cls || 'w-full h-full');
+      });
+    }
+
+    // ===================== 匯率 =====================
     async function fetchLiveRate(manualTrigger = false) {
       const statusEl = document.getElementById('rate-status');
       const todayStr = new Date().toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit' });
@@ -460,10 +659,14 @@
         statusEl.innerText = `🌼 已套用今日 (${todayStr}) 即時匯率`;
         return;
       }
+      if (!manualTrigger && state.rateUpdatedAt === '手動自訂') {
+        statusEl.innerText = `✏️ 使用手動鎖定匯率：${state.rate}`;
+        return;
+      }
 
       statusEl.innerText = '⏳ Quokka 正在查詢今日匯率...';
       try {
-        const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+        const res = await fetch('https://open.er-api.com/v6/latest/JPY', { cache: 'no-store' });
         const data = await res.json();
         if (data && data.result === 'success' && data.rates && data.rates.TWD) {
           const liveRate = Math.round(data.rates.TWD * 10000) / 10000;
@@ -488,6 +691,21 @@
       }
     }
 
+    function updateRate(val) {
+      const num = parseFloat(val);
+      if (num > 0) {
+        state.rate = num;
+        state.rateUpdatedAt = '手動自訂';
+        saveState();
+        renderAll();
+        document.getElementById('rate-status').innerText = `✏️ 已手動鎖定匯率：${num}（按「更新」可改回即時）`;
+        showToast(`匯率已手動更新為 1 JPY = ${num} TWD`);
+      } else {
+        document.getElementById('rate-input').value = state.rate;
+      }
+    }
+
+    // ===================== 工具 =====================
     function makeTextFingerprint(str) {
       const normalized = str.replace(/\s+/g, '').toLowerCase();
       let hash = 0;
@@ -498,20 +716,17 @@
       return `${hash}_${normalized.length}`;
     }
 
-    const fmtNum = (n) => Math.round(n).toLocaleString('zh-TW');
+    const fmtNum = (n) => Math.round(n || 0).toLocaleString('zh-TW');
 
-    function updateRate(val) {
-      const num = parseFloat(val);
-      if (num > 0) {
-        state.rate = num;
-        state.rateUpdatedAt = '手動自訂';
-        saveState();
-        renderAll();
-        document.getElementById('rate-status').innerText = `✏️ 已手動鎖定匯率：${num}`;
-        showToast(`匯率已手動更新為 1 JPY = ${num} TWD`);
-      }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    function toTwd(tx) {
+      return tx.currency === 'TWD' ? tx.amount : tx.amount * state.rate;
+    }
+
+    // ===================== 主畫面渲染 =====================
     function renderAll() {
       document.getElementById('rate-input').value = state.rate;
       document.getElementById('log-count').innerText = state.transactions.length;
@@ -523,7 +738,7 @@
       let totalRewardTwd = 0;
 
       state.transactions.forEach(tx => {
-        const twdAmount = tx.currency === 'TWD' ? tx.amount : tx.amount * state.rate;
+        const twdAmount = toTwd(tx);
         if (spentByCard[tx.cardId] !== undefined) {
           spentByCard[tx.cardId] += twdAmount;
         }
@@ -535,167 +750,168 @@
       });
 
       document.getElementById('total-spent-twd').innerText = `NT$ ${fmtNum(totalSpentTwd)}`;
-      document.getElementById('total-reward-twd').innerText = `🍢 預估回饋 NT$ ${fmtNum(totalRewardTwd)}`;
+      document.getElementById('total-reward-twd').innerText = `預估回饋 NT$ ${fmtNum(totalRewardTwd)}`;
 
-      const cardsContainer = document.getElementById('view-cards');
-      cardsContainer.innerHTML = CARDS.map(card => {
+      renderCards(spentByCard);
+      renderLogs();
+    }
+
+    function renderCards(spentByCard) {
+      const rate = state.rate || 0.21;
+      const container = document.getElementById('view-cards');
+
+      container.innerHTML = CARDS.map(card => {
         const spentTwd = spentByCard[card.id] || 0;
-        const spentJpy = spentTwd / state.rate;
+        const spentJpy = spentTwd / rate;
+        const tag = `<span class="dn-pill text-[12px] px-2.5 py-1" style="background:${card.tagBg};color:${card.brand}">${card.name}</span>`;
 
         if (card.capTwd === null) {
           return `
-            <div class="dino-card p-4">
-              <div class="flex items-start justify-between mb-2">
-                <div>
-                  <span class="inline-block ${card.badgeBg} border border-[#4A3728] text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">${card.name}</span>
-                  <div class="text-xs font-bold text-[#634E3C]">${card.subtitle}</div>
+            <div class="dn-card p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  ${tag}
+                  <div class="text-[12px] font-medium text-[color:var(--ink-soft)] mt-1.5">${card.subtitle}</div>
                 </div>
-                <span class="text-[11px] font-black text-[#2F4F32] bg-[#CBE3CD] border border-[#4A3728] px-2.5 py-1 rounded-full">🌼 無上限</span>
+                <span class="dn-pill bg-[color:var(--forest-light)] text-[color:var(--forest)] text-[11px] pl-1 pr-2.5 py-0.5 shrink-0"><span class="w-6 h-6 inline-block overflow-hidden rounded-full bg-white border border-[#231F20]">${charHTML('maracas', 'w-6 h-6')}</span>∞ 無上限</span>
               </div>
-              <div class="bg-[#FAF6EE] border-2 border-[#4A3728] rounded-2xl p-3 flex items-center justify-between mt-2">
+              <div class="dn-box p-3 mt-3 flex items-end justify-between">
                 <div>
-                  <div class="text-[11px] font-bold text-[#7C6350]">累計已刷金額</div>
-                  <div class="text-base font-black text-[#4A3728]">NT$ ${fmtNum(spentTwd)} <span class="text-xs font-bold text-[#7C6350]">(約 ¥${fmtNum(spentJpy)})</span></div>
+                  <div class="text-[11px] font-bold text-[color:var(--ink-faint)]">累計已刷</div>
+                  <div class="font-num text-[18px] font-semibold leading-tight">NT$ ${fmtNum(spentTwd)}</div>
+                  <div class="font-num text-[11px] text-[color:var(--ink-soft)]">約 ¥${fmtNum(spentJpy)}</div>
                 </div>
                 <div class="text-right">
-                  <div class="text-[11px] font-bold text-[#7C6350]">預估實拿回饋</div>
-                  <div class="text-sm font-black text-[#3E6342]">+NT$ ${fmtNum(spentTwd * card.netRate)}</div>
+                  <div class="text-[11px] font-bold text-[color:var(--ink-faint)]">預估實拿回饋</div>
+                  <div class="font-num text-[15px] font-semibold text-[color:var(--forest)]">+NT$ ${fmtNum(spentTwd * card.netRate)}</div>
                 </div>
               </div>
-              <p class="text-[11px] font-medium text-[#7C6350] mt-2.5">🌿 ${card.note}</p>
+              <p class="text-[11px] text-[color:var(--ink-soft)] mt-2.5 leading-relaxed">🌿 ${card.note}</p>
             </div>
           `;
         }
 
         const remainTwd = Math.max(0, card.capTwd - spentTwd);
-        const remainJpy = Math.floor(remainTwd / state.rate);
-        const capJpy = Math.floor(card.capTwd / state.rate);
+        const remainJpy = Math.floor(remainTwd / rate);
+        const capJpy = Math.floor(card.capTwd / rate);
         const pct = Math.min(100, Math.round((spentTwd / card.capTwd) * 100));
         const isFull = remainTwd <= 0;
         const isWarning = !isFull && pct >= 80;
 
-        let statusBadge = `<span class="text-[11px] font-black text-[#2F4F32] bg-[#CBE3CD] border border-[#4A3728] px-2.5 py-1 rounded-full">🌼 額度充裕</span>`;
-        let activeBarColor = card.barColor;
+        let statusBadge = `<span class="dn-pill bg-[color:var(--forest-light)] text-[color:var(--forest)] text-[11px] px-2.5 py-1 shrink-0">🌼 額度充裕</span>`;
+        let barColor = card.barColor;
         if (isFull) {
-          statusBadge = `<span class="text-[11px] font-black text-white bg-[#E07A5F] border border-[#4A3728] px-2.5 py-1 rounded-full">🐻 已封頂！換卡</span>`;
-          activeBarColor = 'bg-[#E07A5F]';
+          statusBadge = `<span class="dn-pill bg-[color:var(--coral)] text-white text-[11px] px-2.5 py-1 shrink-0">已封頂・換卡</span>`;
+          barColor = 'var(--coral)';
         } else if (isWarning) {
-          statusBadge = `<span class="text-[11px] font-black text-[#4A3728] bg-[#F7D468] border border-[#4A3728] px-2.5 py-1 rounded-full">💦 快滿囉 (${pct}%)</span>`;
+          statusBadge = `<span class="dn-pill bg-[color:var(--butter)] text-[11px] pl-1 pr-2.5 py-0.5 shrink-0"><span class="w-6 h-6 inline-block overflow-hidden rounded-full bg-white border border-[#231F20]">${charHTML('siren', 'w-6 h-6')}</span>快滿囉 ${pct}%</span>`;
         }
 
+        const boboCorner = isFull ? `
+          <div class="absolute -right-2 -bottom-1 w-[92px] h-[70px] pointer-events-none">${charHTML('oops', 'w-full h-full')}</div>` : '';
+
         return `
-          <div class="dino-card p-4 ${isFull ? 'bg-[#FFF5F2]' : ''}">
-            <div class="flex items-start justify-between mb-2">
-              <div>
-                <span class="inline-block ${card.badgeBg} border border-[#4A3728] text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">${card.name}</span>
-                <div class="text-xs font-bold text-[#634E3C]">${card.subtitle}</div>
+          <div class="dn-card p-4 relative overflow-hidden" ${isFull ? 'style="background:#FFF7F3"' : ''}>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                ${tag}
+                <div class="text-[12px] font-medium text-[color:var(--ink-soft)] mt-1.5">${card.subtitle}</div>
               </div>
               ${statusBadge}
             </div>
 
-            <div class="bg-[#FAF6EE] border-2 border-[#4A3728] rounded-2xl p-3 my-2.5 flex items-baseline justify-between">
+            <div class="dn-box p-3 mt-3 flex items-end justify-between" ${isFull ? 'style="background:#FFFFFF"' : ''}>
               <div>
-                <div class="text-[11px] text-[#7C6350] font-bold">距離封頂還可刷</div>
-                <div class="text-2xl font-black ${isFull ? 'text-[#E07A5F]' : 'text-[#3E6342]'} tracking-tight">
-                  ¥${fmtNum(remainJpy)}
-                </div>
+                <div class="text-[11px] font-bold text-[color:var(--ink-faint)]">距離封頂還可刷</div>
+                <div class="font-num text-[28px] font-bold leading-none mt-1 ${isFull ? 'text-[color:var(--coral)]' : 'text-[color:var(--ink)]'}">¥${fmtNum(remainJpy)}</div>
               </div>
-              <div class="text-right">
-                <div class="text-[11px] font-bold text-[#7C6350]">約合台幣餘額</div>
-                <div class="text-sm font-black text-[#4A3728]">NT$ ${fmtNum(remainTwd)}</div>
+              <div class="text-right ${isFull ? 'pr-12' : ''}">
+                <div class="text-[11px] font-bold text-[color:var(--ink-faint)]">約合台幣餘額</div>
+                <div class="font-num text-[15px] font-semibold">NT$ ${fmtNum(remainTwd)}</div>
               </div>
             </div>
 
-            <!-- 棉花糖手繪進度條 -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] font-bold text-[#634E3C]">
-                <span>已刷 NT$ ${fmtNum(spentTwd)} (約 ¥${fmtNum(spentJpy)})</span>
-                <span>封頂 NT$ ${fmtNum(card.capTwd)} (約 ¥${fmtNum(capJpy)})</span>
+            <div class="mt-3 space-y-1.5">
+              <div class="flex justify-between text-[11px] font-medium text-[color:var(--ink-soft)] font-num">
+                <span>已刷 NT$ ${fmtNum(spentTwd)}（¥${fmtNum(spentJpy)}）</span>
+                <span>封頂 NT$ ${fmtNum(card.capTwd)}（¥${fmtNum(capJpy)}）</span>
               </div>
-              <div class="w-full h-4 bg-[#EFE5D1] border-2 border-[#4A3728] rounded-full overflow-hidden p-0.5 relative">
-                <div class="h-full ${activeBarColor} transition-all duration-300 rounded-full flex items-center justify-end pr-1" style="width: ${Math.max(pct, 6)}%">
-                  <span class="w-2 h-2 rounded-full bg-[#FFFDF9] border border-[#4A3728]"></span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${Math.max(pct, 7)}%; background:${barColor}">
+                  <span class="bar-dot"></span>
                 </div>
               </div>
             </div>
-            <p class="text-[11px] font-medium text-[#7C6350] mt-2.5">🌿 ${card.note}</p>
+            <p class="text-[11px] text-[color:var(--ink-soft)] mt-2.5 leading-relaxed ${isFull ? 'pr-14' : ''}">🌿 ${card.note}</p>
+            ${boboCorner}
           </div>
         `;
       }).join('');
+    }
 
+    function renderLogs() {
+      const rate = state.rate || 0.21;
       const logsContainer = document.getElementById('logs-container');
+
       if (state.transactions.length === 0) {
         logsContainer.innerHTML = `
-          <div class="dino-card p-8 text-center">
-            <!-- Marsh 棉花糖發呆插畫 -->
-            <svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto mb-2 quokka-float">
-              <rect x="20" y="16" width="40" height="46" rx="14" fill="#FFFDF9" stroke="#4A3728" stroke-width="4"/>
-              <circle cx="33" cy="36" r="2.8" fill="#4A3728"/>
-              <circle cx="47" cy="36" r="2.8" fill="#4A3728"/>
-              <ellipse cx="27" cy="42" rx="4" ry="2.2" fill="#F29E8E" opacity="0.8"/>
-              <ellipse cx="53" cy="42" rx="4" ry="2.2" fill="#F29E8E" opacity="0.8"/>
-              <path d="M36 44 Q40 48 44 44" fill="none" stroke="#4A3728" stroke-width="3" stroke-linecap="round"/>
-              <line x1="32" y1="62" x2="32" y2="70" stroke="#4A3728" stroke-width="4" stroke-linecap="round"/>
-              <line x1="48" y1="62" x2="48" y2="70" stroke="#4A3728" stroke-width="4" stroke-linecap="round"/>
-            </svg>
-            <div class="text-sm font-black text-[#4A3728]">Marsh 還在等第一筆消費喔！</div>
-            <p class="text-xs font-medium text-[#7C6350] mt-1">抵達日本後，收到刷卡推播就會自動飛進這裡記帳</p>
+          <div class="dn-card p-8 text-center">
+            <div class="w-28 h-28 mx-auto mb-1">${charHTML('chicken', 'w-full h-full')}</div>
+            <div class="text-[15px] font-black">Marsh 還在等第一筆消費喔！</div>
+            <p class="text-[12px] text-[color:var(--ink-soft)] mt-1">抵達日本後，收到刷卡推播就會自動飛進這裡記帳</p>
           </div>
         `;
-      } else {
-        logsContainer.innerHTML = state.transactions.slice().reverse().map(tx => {
-          const cardObj = CARDS.find(c => c.id === tx.cardId) || { name: '未知卡片', badgeBg: 'bg-[#EFE5D1] text-[#4A3728]' };
-          const isTwd = tx.currency === 'TWD';
-          const twdVal = isTwd ? tx.amount : tx.amount * state.rate;
-          const jpyVal = isTwd ? tx.amount / state.rate : tx.amount;
-
-          const primaryAmountText = isTwd ? `NT$ ${fmtNum(tx.amount)}` : `¥${fmtNum(tx.amount)}`;
-          const secondaryAmountText = isTwd ? `約 ¥${fmtNum(jpyVal)} (原幣台幣)` : `約 NT$ ${fmtNum(twdVal)}`;
-
-          return `
-            <div class="dino-card p-3.5 flex items-center justify-between">
-              <div class="space-y-1 min-w-0 pr-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="${cardObj.badgeBg} border border-[#4A3728] text-[10px] font-black px-2 py-0.5 rounded-full">${cardObj.name}</span>
-                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-[#FAF6EE] border border-[#4A3728] text-[#4A3728]">${tx.currency}</span>
-                  <span class="text-[11px] font-bold text-[#7C6350]">${tx.time}</span>
-                </div>
-                <div class="text-sm font-black text-[#4A3728] truncate">${escapeHtml(tx.merchant)}</div>
-              </div>
-              <div class="flex items-center gap-3 shrink-0">
-                <div class="text-right">
-                  <div class="text-sm font-black text-[#4A3728]">${primaryAmountText}</div>
-                  <div class="text-[11px] font-bold text-[#7C6350]">${secondaryAmountText}</div>
-                </div>
-                <button onclick="deleteTx('${tx.id}')" class="w-8 h-8 rounded-full bg-[#FAF6EE] hover:bg-[#FCEEEB] border-2 border-[#4A3728] text-[#4A3728] flex items-center justify-center text-xs transition" title="刪除">
-                  🗑️
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
+        return;
       }
+
+      logsContainer.innerHTML = state.transactions.slice().reverse().map(tx => {
+        const cardObj = CARDS.find(c => c.id === tx.cardId) || { name: '未知卡片', tagBg: '#F1EBDF' };
+        const isTwd = tx.currency === 'TWD';
+        const twdVal = isTwd ? tx.amount : tx.amount * rate;
+        const jpyVal = isTwd ? tx.amount / rate : tx.amount;
+
+        const primaryAmountText = isTwd ? `NT$ ${fmtNum(tx.amount)}` : `¥${fmtNum(tx.amount)}`;
+        const secondaryAmountText = isTwd ? `約 ¥${fmtNum(jpyVal)}（原幣台幣）` : `約 NT$ ${fmtNum(twdVal)}`;
+
+        return `
+          <div class="dn-card p-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="dn-pill text-[10px] px-2 py-0.5" style="background:${cardObj.tagBg}">${cardObj.name}</span>
+                <span class="dn-pill bg-white text-[10px] px-1.5 py-0.5 font-num">${tx.currency}</span>
+                <span class="text-[11px] font-medium text-[color:var(--ink-faint)] font-num">${escapeHtml(tx.time || '')}</span>
+              </div>
+              <div class="text-[14px] font-bold truncate">${escapeHtml(tx.merchant)}</div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="text-right">
+                <div class="font-num text-[15px] font-semibold">${primaryAmountText}</div>
+                <div class="font-num text-[11px] text-[color:var(--ink-soft)]">${secondaryAmountText}</div>
+              </div>
+              <button onclick="deleteTx('${tx.id}')" class="dn-btn w-8 h-8 bg-[color:var(--oat)] flex items-center justify-center" title="刪除" aria-label="刪除">
+                <svg viewBox="0 0 20 20" class="w-4 h-4" fill="none" stroke="#231F20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4.5h4V6M6 6l.7 9.5h6.6L14 6"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
+    // ===================== 分頁 =====================
     function switchTab(tab) {
       ['cards', 'logs', 'guide'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-${t}`);
-        if (t === tab) {
-          btn.className = 'py-2.5 rounded-xl bg-[#FFFDF9] text-[#4A3728] border border-[#4A3728] shadow-[0_2px_0_#4A3728] transition';
-        } else {
-          btn.className = 'py-2.5 rounded-xl text-[#7C6350] hover:text-[#4A3728] transition';
-        }
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
       });
+      try { localStorage.setItem('jp_card_tab', tab); } catch (e) {}
     }
 
+    // ===================== 新增消費 Modal =====================
     function openAddModal() {
       const select = document.getElementById('input-card');
+      const prev = select.value;
       select.innerHTML = CARDS.map(c => `<option value="${c.id}">${c.name} — ${c.subtitle}</option>`).join('');
+      if (prev) select.value = prev;
       document.getElementById('add-modal').classList.remove('hidden');
       updateConvertedPreview();
     }
@@ -707,19 +923,16 @@
     function setAddMode(mode) {
       const isParse = mode === 'parse';
       document.getElementById('parse-box').classList.toggle('hidden', !isParse);
-      document.getElementById('mode-parse-btn').className = isParse
-        ? 'py-2 rounded-xl bg-[#FFFDF9] text-[#4A3728] border border-[#4A3728]'
-        : 'py-2 rounded-xl text-[#7C6350]';
-      document.getElementById('mode-manual-btn').className = !isParse
-        ? 'py-2 rounded-xl bg-[#FFFDF9] text-[#4A3728] border border-[#4A3728]'
-        : 'py-2 rounded-xl text-[#7C6350]';
+      document.getElementById('mode-parse-btn').classList.toggle('active', isParse);
+      document.getElementById('mode-manual-btn').classList.toggle('active', !isParse);
     }
 
     function updateConvertedPreview() {
+      const rate = state.rate || 0.21;
       const curr = document.getElementById('input-currency').value;
       const amt = parseFloat(document.getElementById('input-amount').value) || 0;
-      const twd = curr === 'TWD' ? amt : amt * state.rate;
-      const jpy = curr === 'TWD' ? (amt / state.rate) : amt;
+      const twd = curr === 'TWD' ? amt : amt * rate;
+      const jpy = curr === 'TWD' ? (amt / rate) : amt;
       document.getElementById('preview-twd').innerText = `NT$ ${fmtNum(twd)} (約 ¥${fmtNum(jpy)})`;
     }
 
@@ -728,11 +941,13 @@
         '玉山信用卡消費通知 消費金額 TWD$ 3301元 卡別：熊本熊日圓－向左走 卡號末四碼：7426 商店名稱：SQ MITSUBISHIUNITED RE';
     }
 
+    // ===================== 智慧通知解析（TWD 優先，JPY 次之） =====================
     function parseNotificationText(rawText) {
       if (!rawText || !rawText.trim()) return null;
       const text = rawText.replace(/\r\n/g, '\n').trim();
       const singleLine = text.replace(/\n+/g, ' ');
 
+      // 1) 卡片判斷
       let cardId = 'dbs_eco';
       if (/paypay|玉山\s*wallet/i.test(singleLine)) {
         cardId = 'esun_paypay';
@@ -750,12 +965,13 @@
         cardId = 'cathay_cube';
       }
 
+      // 2) 金額與幣別：台幣優先（直接計入台幣，不乘匯率）
       let currency = 'JPY';
       let amount = null;
 
       const twdRegexes = [
         /(?:消費金額|授權金額|金額)?\s*(?:TWD\$?|NT\$?|新臺幣|新台幣|台幣)\s*([0-9,]+(?:\.[0-9]+)?)\s*元?/i,
-        /([0-9,]+(?:\.[0-9]+)?)\s*元\s*(?:\(?\s*(?:TWD|NT|台幣|新臺幣)\s*\)?)/i
+        /([0-9,]+(?:\.[0-9]+)?)\s*元\s*(?:\(?\s*(?:TWD|NT|台幣|新臺幣|新台幣)\s*\)?)/i
       ];
 
       for (const regex of twdRegexes) {
@@ -772,8 +988,8 @@
 
       if (!amount) {
         const jpyRegexes = [
-          /(?:JPY|JP¥|¥|日幣|日圓)\s*([0-9,]+(?:\.[0-9]+)?)\s*元?/i,
-          /([0-9,]+(?:\.[0-9]+)?)\s*(?:JPY|日幣|日圓)/i
+          /(?:JPY|JP¥|¥|￥|日幣|日圓|日元)\s*([0-9,]+(?:\.[0-9]+)?)\s*元?/i,
+          /([0-9,]+(?:\.[0-9]+)?)\s*(?:JPY|日幣|日圓|日元|円)/i
         ];
         for (const regex of jpyRegexes) {
           const m = singleLine.match(regex);
@@ -794,13 +1010,14 @@
           const val = parseFloat(fallbackMatch[1].replace(/,/g, ''));
           if (!isNaN(val) && val > 0) {
             amount = val;
-            currency = /twd|nt\$|台幣|新臺幣/i.test(singleLine) ? 'TWD' : 'JPY';
+            currency = /twd|nt\$|台幣|新臺幣|新台幣/i.test(singleLine) ? 'TWD' : 'JPY';
           }
         }
       }
 
       if (!amount) return null;
 
+      // 3) 店家：多行「商店名稱：」→ 簡訊「於 X 消費」→ 已知店家關鍵字
       let merchant = '日本消費';
       const lineMerchantMatch = text.match(/(?:商店名稱|特約商店|消費地點|特店名稱)[：:]\s*([^\n※]+(?:\n[A-Za-z0-9\s\-\._&*]+)?)/);
       if (lineMerchantMatch && lineMerchantMatch[1]) {
@@ -847,6 +1064,7 @@
       showToast(`已辨識：${parsed.currency} ${fmtNum(parsed.amount)}（${parsed.merchant}）`);
     }
 
+    // ===================== 寫入紀錄 =====================
     function submitTransaction(e) {
       e.preventDefault();
       const cardId = document.getElementById('input-card').value;
@@ -886,9 +1104,10 @@
 
       const cardObj = CARDS.find(c => c.id === cardId);
       const symbol = currency === 'TWD' ? 'NT$' : '¥';
-      showToast(`已自動記帳：${cardObj ? cardObj.name : ''} ${symbol}${fmtNum(amount)} (${merchant})`);
+      showToast(`已自動記帳：${cardObj ? cardObj.name : ''} ${symbol}${fmtNum(amount)}（${merchant}）`, 'party');
     }
 
+    // ===================== 第二層防呆：3 分鐘同卡同額 =====================
     function findSuspectedDuplicate(cardId, currency, amount) {
       const threeMinsAgo = Date.now() - 3 * 60 * 1000;
       const newTwd = currency === 'TWD' ? amount : amount * state.rate;
@@ -896,7 +1115,7 @@
       return state.transactions.slice().reverse().find(tx => {
         if (!tx.ts || tx.ts < threeMinsAgo) return false;
         if (tx.cardId !== cardId) return false;
-        const oldTwd = tx.currency === 'TWD' ? tx.amount : tx.amount * state.rate;
+        const oldTwd = toTwd(tx);
         return Math.abs(newTwd - oldTwd) <= 5;
       });
     }
@@ -908,15 +1127,15 @@
       const newSym = newTxData.currency === 'TWD' ? 'NT$' : '¥';
 
       document.getElementById('dup-compare-box').innerHTML = `
-        <div class="pb-2 border-b-2 border-dashed border-[#D8CCB8]">
-          <div class="text-[10px] font-black text-[#7C6350]">已存在紀錄（${existingTx.time}）</div>
-          <div class="font-black text-[#4A3728]">${cardObj ? cardObj.name : ''}・${oldSym}${fmtNum(existingTx.amount)}</div>
-          <div class="text-[#634E3C] truncate">${escapeHtml(existingTx.merchant)}</div>
+        <div class="pb-2 border-b-[1.5px] border-dashed border-[#D9D0C3]">
+          <div class="text-[10px] font-bold text-[color:var(--ink-faint)]">已存在紀錄（${escapeHtml(existingTx.time || '')}）</div>
+          <div class="font-bold">${cardObj ? cardObj.name : ''}・<span class="font-num">${oldSym}${fmtNum(existingTx.amount)}</span></div>
+          <div class="text-[color:var(--ink-soft)] truncate">${escapeHtml(existingTx.merchant)}</div>
         </div>
         <div>
-          <div class="text-[10px] font-black text-[#6B8E6E]">剛收到的新通知</div>
-          <div class="font-black text-[#4A3728]">${cardObj ? cardObj.name : ''}・${newSym}${fmtNum(newTxData.amount)}</div>
-          <div class="text-[#634E3C] truncate">${escapeHtml(newTxData.merchant)}</div>
+          <div class="text-[10px] font-bold text-[color:var(--forest)]">剛收到的新通知</div>
+          <div class="font-bold">${cardObj ? cardObj.name : ''}・<span class="font-num">${newSym}${fmtNum(newTxData.amount)}</span></div>
+          <div class="text-[color:var(--ink-soft)] truncate">${escapeHtml(newTxData.merchant)}</div>
         </div>
       `;
       document.getElementById('dup-modal').classList.remove('hidden');
@@ -929,7 +1148,7 @@
       }
       pendingDuplicateTx = null;
       document.getElementById('dup-modal').classList.add('hidden');
-      showToast('🛡️ 已略過重複推播通知');
+      showToast('🛡️ 已略過重複推播通知，不會重複計入', 'relax');
     }
 
     function forceAddDuplicate() {
@@ -941,6 +1160,7 @@
       document.getElementById('dup-modal').classList.add('hidden');
     }
 
+    // ===================== 刪除 =====================
     function deleteTx(id) {
       state.transactions = state.transactions.filter(t => t.id !== id);
       saveState();
@@ -959,6 +1179,7 @@
       }
     }
 
+    // ===================== 捷徑 Modal =====================
     function openShortcutModal() {
       const baseUrl = window.location.origin + window.location.pathname;
       document.getElementById('shortcut-url-preview').innerText = `${baseUrl}?text=`;
@@ -971,19 +1192,30 @@
 
     function copyShortcutUrl() {
       const text = document.getElementById('shortcut-url-preview').innerText;
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('已複製捷徑網址前綴！');
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('已複製捷徑網址前綴！');
+        }).catch(() => showToast('複製失敗，請長按網址手動複製', true));
+      } else {
+        showToast('此瀏覽器不支援自動複製，請長按網址手動複製', true);
+      }
     }
 
+    // ===================== Toast =====================
     let toastTimer = null;
-    function showToast(msg, isError = false) {
+    // kind：true = 錯誤；字串 = 指定角色（party / relax / hug …）
+    function showToast(msg, kind = false) {
+      const isError = kind === true;
+      const art = typeof kind === 'string' ? kind : (isError ? 'oops' : 'hug');
       const toast = document.getElementById('toast');
       const inner = document.getElementById('toast-inner');
       document.getElementById('toast-msg').innerText = msg;
-      document.getElementById('toast-icon').innerText = isError ? '🐻' : '🍢';
-      inner.className = `mx-auto max-w-md rounded-2xl px-4 py-3.5 border-2 border-[#4A3728] shadow-[0_4px_0_#4A3728] flex items-center justify-between font-bold text-sm ${isError ? 'bg-[#E07A5F] text-white' : 'bg-[#F7D468] text-[#4A3728]'}`;
+      document.getElementById('toast-icon').innerHTML = charHTML(art, 'w-10 h-10');
+      inner.style.background = isError ? 'var(--coral-light)' : '#FFFFFF';
       toast.classList.remove('hidden');
+      toast.classList.remove('toast-enter');
+      void toast.offsetWidth;
+      toast.classList.add('toast-enter');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(hideToast, 4500);
     }
@@ -992,6 +1224,7 @@
       document.getElementById('toast').classList.add('hidden');
     }
 
+    // ===================== URL 參數自動入帳（含第一層 10 分鐘同文去重） =====================
     function handleUrlParams() {
       const params = new URLSearchParams(window.location.search);
       const rawText = params.get('text') || params.get('msg');
@@ -1005,7 +1238,7 @@
         const isExactDuplicate = state.recentHashes.some(h => h.hash === hash && h.ts > tenMinsAgo);
 
         if (isExactDuplicate) {
-          showToast('🛡️ 10 分鐘內已記錄過相同通知，已自動略過');
+          showToast('🛡️ 10 分鐘內已記錄過相同通知，已自動略過', 'relax');
           return;
         }
 
@@ -1025,14 +1258,22 @@
         }
       } else if (directAmount) {
         window.history.replaceState({}, document.title, window.location.pathname);
-        const card = params.get('card') || 'esun_kumamon';
-        const currency = (params.get('currency') || 'JPY').toUpperCase();
+        const cardParam = params.get('card') || 'esun_kumamon';
+        const card = CARDS.some(c => c.id === cardParam) ? cardParam : 'esun_kumamon';
+        const currency = (params.get('currency') || 'JPY').toUpperCase() === 'TWD' ? 'TWD' : 'JPY';
         const merchant = params.get('merchant') || '快捷記帳';
-        addTransactionRecord(card, currency, parseFloat(directAmount), merchant);
+        const amt = parseFloat(directAmount);
+        if (amt > 0) addTransactionRecord(card, currency, amt, merchant);
       }
     }
 
+    // ===================== 啟動 =====================
+    paintCharSlots();
     renderAll();
+    try {
+      const lastTab = localStorage.getItem('jp_card_tab');
+      if (lastTab && ['cards', 'logs', 'guide'].includes(lastTab)) switchTab(lastTab);
+    } catch (e) {}
     handleUrlParams();
     fetchLiveRate(false);
   </script>
