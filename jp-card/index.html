@@ -124,4 +124,702 @@
           <div class="font-bold text-emerald-900 mb-0.5">💊 北海道 6 大藥妝店</div>
           <ul class="text-emerald-800 list-disc pl-4 space-y-1">
             <li><b>松本清、大國藥妝</b>：刷 <b>玉山熊本熊卡</b>（實拿 7%，限獨立門市勿在百貨內）＋ JCB/現場折扣券。</li>
-            <li><b>札幌藥妝</b>：結帳刷 <b>JCB 條碼</b>（滿 ¥5,000
+            <li><b>札幌藥妝</b>：結帳刷 <b>JCB 條碼</b>（滿 ¥5,000 折 5%！）＋ <b>星展 Eco</b>（3.5%）或吉鶴卡。</li>
+            <li><b>鶴羽、Sundrug、Kokumin</b>：不在熊本熊名單，刷 <b>星展 Eco</b>（3.5%）＋ JCB 滿萬折 3~7% 券。</li>
+          </ul>
+        </div>
+
+        <div class="p-2.5 bg-sky-50 rounded-xl border border-sky-100">
+          <div class="font-bold text-sky-900 mb-0.5">🍽️ 一般餐廳 / 新千歲機場餐廳</div>
+          <div class="text-sky-800">首選 <b>星展 Eco 卡</b>（登錄 12 月星饗世界海外餐廳 10% + 卡片 3.5% = <b>最高 13.5%</b>，每日限最高額 1 筆）。伴手禮店改刷星展 3.5% 或 PayPay 5%。</div>
+        </div>
+
+        <div class="p-2.5 bg-indigo-50 rounded-xl border border-indigo-100">
+          <div class="font-bold text-indigo-900 mb-0.5">🏪 超商（7-11 / Lawson / 全家）</div>
+          <ul class="text-indigo-800 list-disc pl-4 space-y-1">
+            <li><b>7-11 單筆滿 ¥1,500</b>：刷 <b>星展 Eco</b>（MC 官網啟用回饋 ¥150 + 3.5% = <b>13.5%</b>）。</li>
+            <li><b>未滿 ¥1,500 / Lawson / 全家</b>：用 <b>玉山 Wallet (PayPay)</b> 實拿 5%。</li>
+          </ul>
+        </div>
+
+        <div class="p-2.5 bg-purple-50 rounded-xl border border-purple-100">
+          <div class="font-bold text-purple-900 mb-0.5">🛍️ UNIQLO / GU / DAISO / 電器 / Outlet</div>
+          <ul class="text-purple-800 list-disc pl-4 space-y-1">
+            <li><b>UNIQLO、GU、Bic Camera、唐吉軻德</b>：優先用 <b>玉山熊本熊卡</b>（實拿 7%）；Bic 滿 3 萬或 Donki 滿 1 萬且熊本熊額度滿時，改用 <b>星展 Eco</b>（MC 特店回饋）。</li>
+            <li><b>DAISO 大創</b>：用 <b>玉山 Wallet (PayPay)</b> 實拿 5%。</li>
+            <li><b>AEON / PARCO / 北廣島三井 Outlet</b>：百貨內店鋪易被排除在熊本熊外！AEON 刷 <b>聯邦吉鶴</b>（4%），PARCO 與 Outlet 一般櫃位刷 <b>星展 Eco</b>（3.5%）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部懸浮新增按鈕 -->
+  <div class="fixed bottom-5 right-5 z-30">
+    <button onclick="openAddModal()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition text-white font-bold rounded-full px-5 py-3.5 shadow-xl shadow-indigo-600/30 flex items-center gap-2 text-sm">
+      <span class="text-lg leading-none">＋</span>
+      <span>記一筆 / 貼上通知</span>
+    </button>
+  </div>
+
+  <!-- 新增消費 / 通知解析 Modal -->
+  <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900">新增消費紀錄</h2>
+        <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 模式切換 -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-bold mb-4">
+        <button id="mode-manual-btn" onclick="setAddMode('manual')" class="py-2 rounded-lg bg-white text-slate-900 shadow-xs">手動記帳</button>
+        <button id="mode-parse-btn" onclick="setAddMode('parse')" class="py-2 rounded-lg text-slate-600">📋 貼上刷卡通知解析</button>
+      </div>
+
+      <!-- 智慧貼上解析區塊 -->
+      <div id="parse-box" class="hidden mb-4 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5">
+        <label class="block text-xs font-bold text-indigo-950 mb-1.5">貼上銀行 LINE 通知、App 推播或簡訊（自動分辨 TWD / JPY）：</label>
+        <textarea id="raw-notification" rows="3" placeholder="例如：玉山信用卡消費通知 消費金額 TWD$ 3301元 卡別：熊本熊日圓... 商店名稱：SQ MITSUBISHIUNITED RE"
+          class="w-full rounded-xl border border-indigo-200 bg-white p-2.5 text-xs focus:outline-none focus:border-indigo-500"></textarea>
+        <div class="flex items-center justify-between mt-2">
+          <button type="button" onclick="fillSampleText()" class="text-xs text-indigo-600 font-semibold underline">填入測試範例</button>
+          <button type="button" onclick="parseAndFill()" class="bg-indigo-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-xs active:scale-95">
+            ⚡ 立即解析並帶入
+          </button>
+        </div>
+      </div>
+
+      <!-- 表單欄位 -->
+      <form id="tx-form" onsubmit="submitTransaction(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">選擇刷卡卡片</label>
+          <select id="input-card" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-indigo-500">
+            <!-- JS 動態填入 -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">幣別</label>
+            <select id="input-currency" onchange="updateConvertedPreview()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-sm font-bold focus:outline-none focus:border-indigo-500">
+              <option value="JPY">JPY 日幣 ¥</option>
+              <option value="TWD">TWD 台幣 NT$</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">消費金額</label>
+            <input id="input-amount" type="number" step="any" required placeholder="例如 15000" oninput="updateConvertedPreview()"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">店家 / 消費項目</label>
+          <input id="input-merchant" type="text" required placeholder="例如：Times Car Rental、札幌藥妝、7-11"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="bg-slate-100 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+          <span class="text-slate-500 font-medium">折合計入額度（同步換算）：</span>
+          <span id="preview-twd" class="font-extrabold text-slate-900 text-sm">NT$ 0 (約 ¥0)</span>
+        </div>
+
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-98 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+          確認儲存這筆消費
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- iOS 捷徑設定教學 Modal -->
+  <div id="shortcut-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 pb-8 max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold text-slate-900">⚡ iOS 捷徑自動記帳設定</h2>
+        <button onclick="closeShortcutModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed mb-3">
+        新版已支援自動分辨銀行 LINE 通知中的 <b>TWD$（約當台幣）</b> 與 <b>JPY（日幣）</b>，不會再重複乘匯率！
+      </p>
+
+      <div class="bg-slate-100 rounded-2xl p-3 mb-3.5">
+        <div class="text-[11px] font-bold text-slate-500 mb-1">你的專屬捷徑跳轉網址前綴：</div>
+        <div class="flex items-center gap-2">
+          <code id="shortcut-url-preview" class="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-indigo-700 font-mono overflow-x-auto whitespace-nowrap"></code>
+          <button onclick="copyShortcutUrl()" class="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">複製</button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+        <div class="font-bold text-slate-900">📱 英文版 Shortcuts 5 步驟設定確認：</div>
+        <ol class="list-decimal pl-4 space-y-1.5">
+          <li><b>Take Screenshot</b>（僅暫存記憶體，不會存入相簿）</li>
+          <li><b>Extract Text from Image</b>（輸入選 <code>Screenshot</code>）</li>
+          <li><b>URL Encode</b>（輸入務必選 <code>Text from Image</code>）</li>
+          <li><b>Text</b>：輸入上方網址並緊接變數 <code>URL Encoded Text</code></li>
+          <li><b>Open URLs</b>：輸入選 <code>Text</code></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 2026-12 最新卡片設定資料
+    const CARDS = [
+      {
+        id: 'esun_kumamon',
+        name: '玉山 熊本熊卡',
+        subtitle: '指定商店 8.5% (實拿 7%)',
+        badgeColor: 'bg-amber-100 text-amber-800',
+        barColor: 'bg-amber-500',
+        netRate: 0.07,
+        capTwd: 8333, // 加碼上限 500 元 / 6% = 8,333 元
+        note: '含 Times租車、Bic、唐吉、松本清、大國、UQ/GU (限獨立門市)'
+      },
+      {
+        id: 'esun_paypay',
+        name: '玉山 Wallet PayPay',
+        subtitle: '3.5% + 免手續費 (實拿 5%)',
+        badgeColor: 'bg-purple-100 text-purple-800',
+        barColor: 'bg-purple-500',
+        netRate: 0.05,
+        capTwd: 2857, // 每季上限 100 元 / 3.5% = 2,857 元
+        note: '適合超商小額、大創、市場小吃、無法刷卡的店家'
+      },
+      {
+        id: 'dbs_eco',
+        name: '星展 Eco 永續卡',
+        subtitle: '日韓實體 5% (實拿 3.5%)',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        barColor: 'bg-emerald-500',
+        netRate: 0.035,
+        capTwd: 15000, // 2026下半年上限調降為 600點 / 4% = 15,000 元
+        note: '餐廳疊加10%最高13.5%、7-11滿¥1500折¥150、超市/加油/Outlet'
+      },
+      {
+        id: 'ubot_jiho',
+        name: '聯邦 吉鶴卡',
+        subtitle: '熱門商店加碼 3% (實拿 4%)',
+        badgeColor: 'bg-rose-100 text-rose-800',
+        barColor: 'bg-rose-500',
+        netRate: 0.04,
+        capTwd: 20000, // 熱門商店上限 600 / 3% = 20,000 元
+        note: 'AEON、三大超商、三越/高島屋、札幌藥妝配 JCB 5% 券'
+      },
+      {
+        id: 'ctbc_linepay',
+        name: '中信 LINE Pay 卡',
+        subtitle: '週二登錄加碼 5% (實拿 3.5%)',
+        badgeColor: 'bg-green-100 text-green-800',
+        barColor: 'bg-green-500',
+        netRate: 0.035,
+        capTwd: 9090, // 上限 200點 / 2.2% = 9,090 元
+        note: '需每週二搶登錄且當月海外實體滿 NT$3,000'
+      },
+      {
+        id: 'taishin_richart',
+        name: '台新 Richart (玩旅刷)',
+        subtitle: '海外 3.3% 無上限 (實拿 1.8%)',
+        badgeColor: 'bg-slate-200 text-slate-800',
+        barColor: 'bg-slate-600',
+        netRate: 0.018,
+        capTwd: null, // 無上限
+        note: 'App 切換「玩旅刷」，其他卡封頂後的無腦備用主力'
+      }
+    ];
+
+    // 狀態管理
+    let state = {
+      rate: parseFloat(localStorage.getItem('jp_card_rate')) || 0.21,
+      transactions: JSON.parse(localStorage.getItem('jp_card_txs') || '[]')
+    };
+
+    function saveState() {
+      localStorage.setItem('jp_card_rate', state.rate.toString());
+      localStorage.setItem('jp_card_txs', JSON.stringify(state.transactions));
+    }
+
+    // 格式化數字
+    const fmtNum = (n) => Math.round(n).toLocaleString('zh-TW');
+
+    // 更新匯率
+    function updateRate(val) {
+      const num = parseFloat(val);
+      if (num > 0) {
+        state.rate = num;
+        saveState();
+        renderAll();
+        showToast(`匯率已更新為 1 JPY = ${num} TWD`);
+      }
+    }
+
+    // 核心渲染函數
+    function renderAll() {
+      document.getElementById('rate-input').value = state.rate;
+      document.getElementById('log-count').innerText = state.transactions.length;
+
+      // 計算每張卡累計台幣消費（若該筆為 TWD 直接加原幣台幣；若為 JPY 則乘以匯率）
+      const spentByCard = {};
+      CARDS.forEach(c => spentByCard[c.id] = 0);
+
+      let totalSpentTwd = 0;
+      let totalRewardTwd = 0;
+
+      state.transactions.forEach(tx => {
+        const twdAmount = tx.currency === 'TWD' ? tx.amount : tx.amount * state.rate;
+        if (spentByCard[tx.cardId] !== undefined) {
+          spentByCard[tx.cardId] += twdAmount;
+        }
+        totalSpentTwd += twdAmount;
+        const cardObj = CARDS.find(c => c.id === tx.cardId);
+        if (cardObj) {
+          totalRewardTwd += twdAmount * cardObj.netRate;
+        }
+      });
+
+      document.getElementById('total-spent-twd').innerText = `NT$ ${fmtNum(totalSpentTwd)}`;
+      document.getElementById('total-reward-twd').innerText = `預估實拿回饋 NT$ ${fmtNum(totalRewardTwd)}`;
+
+      // 渲染卡片監控列表
+      const cardsContainer = document.getElementById('view-cards');
+      cardsContainer.innerHTML = CARDS.map(card => {
+        const spentTwd = spentByCard[card.id] || 0;
+        const spentJpy = spentTwd / state.rate;
+
+        if (card.capTwd === null) {
+          return `
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100">
+              <div class="flex items-start justify-between mb-2">
+                <div>
+                  <span class="inline-block ${card.badgeColor} text-[11px] font-bold px-2 py-0.5 rounded-md mb-1">${card.name}</span>
+                  <div class="text-xs font-bold text-slate-700">${card.subtitle}</div>
+                </div>
+                <span class="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">無上限</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between mt-2">
+                <div>
+                  <div class="text-[11px] text-slate-400">累計已刷金額</div>
+                  <div class="text-base font-black text-slate-800">NT$ ${fmtNum(spentTwd)} <span class="text-xs font-semibold text-slate-400">(約 ¥${fmtNum(spentJpy)})</span></div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] text-slate-400">預估實拿回饋</div>
+                  <div class="text-sm font-extrabold text-emerald-600">+NT$ ${fmtNum(spentTwd * card.netRate)}</div>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-2">${card.note}</p>
+            </div>
+          `;
+        }
+
+        const remainTwd = Math.max(0, card.capTwd - spentTwd);
+        const remainJpy = Math.floor(remainTwd / state.rate);
+        const capJpy = Math.floor(card.capTwd / state.rate);
+        const pct = Math.min(100, Math.round((spentTwd / card.capTwd) * 100));
+        const isFull = remainTwd <= 0;
+        const isWarning = !isFull && pct >= 80;
+
+        let statusBadge = `<span class="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">額度充裕</span>`;
+        let activeBarColor = card.barColor;
+        if (isFull) {
+          statusBadge = `<span class="text-xs font-extrabold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">已封頂！請換卡</span>`;
+          activeBarColor = 'bg-rose-500';
+        } else if (isWarning) {
+          statusBadge = `<span class="text-xs font-extrabold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">即將封頂 (${pct}%)</span>`;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-xs border ${isFull ? 'border-rose-200 bg-rose-50/20' : 'border-slate-100'}">
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <span class="inline-block ${card.badgeColor} text-[11px] font-bold px-2 py-0.5 rounded-md mb-1">${card.name}</span>
+                <div class="text-xs font-bold text-slate-700">${card.subtitle}</div>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <!-- 剩餘可刷焦點區 -->
+            <div class="bg-slate-50 rounded-xl p-3 my-2.5 flex items-baseline justify-between">
+              <div>
+                <div class="text-[11px] text-slate-500 font-medium">距離封頂還可刷</div>
+                <div class="text-xl font-black ${isFull ? 'text-rose-600' : 'text-emerald-600'} tracking-tight">
+                  ¥${fmtNum(remainJpy)}
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-slate-400">約合台幣餘額</div>
+                <div class="text-sm font-extrabold text-slate-700">NT$ ${fmtNum(remainTwd)}</div>
+              </div>
+            </div>
+
+            <!-- 進度條 -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+                <span>已刷 NT$ ${fmtNum(spentTwd)} (約 ¥${fmtNum(spentJpy)})</span>
+                <span>封頂 NT$ ${fmtNum(card.capTwd)} (約 ¥${fmtNum(capJpy)})</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${activeBarColor} transition-all duration-300 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">${card.note}</p>
+          </div>
+        `;
+      }).join('');
+
+      // 渲染消費明細列表
+      const logsContainer = document.getElementById('logs-container');
+      if (state.transactions.length === 0) {
+        logsContainer.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
+            <div class="text-3xl mb-2">🧾</div>
+            <div class="text-sm font-bold text-slate-700">尚無消費紀錄</div>
+            <p class="text-xs text-slate-400 mt-1">點擊右下角「記一筆」或透過 iOS 捷徑截圖自動匯入</p>
+          </div>
+        `;
+      } else {
+        logsContainer.innerHTML = state.transactions.slice().reverse().map(tx => {
+          const cardObj = CARDS.find(c => c.id === tx.cardId) || { name: '未知卡片', badgeColor: 'bg-slate-100 text-slate-700' };
+          const isTwd = tx.currency === 'TWD';
+          const twdVal = isTwd ? tx.amount : tx.amount * state.rate;
+          const jpyVal = isTwd ? tx.amount / state.rate : tx.amount;
+
+          const primaryAmountText = isTwd
+            ? `NT$ ${fmtNum(tx.amount)}`
+            : `¥${fmtNum(tx.amount)}`;
+          const secondaryAmountText = isTwd
+            ? `約 ¥${fmtNum(jpyVal)} (原幣台幣)`
+            : `約 NT$ ${fmtNum(twdVal)}`;
+
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-100 flex items-center justify-between">
+              <div class="space-y-1 min-w-0 pr-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="${cardObj.badgeColor} text-[10px] font-bold px-2 py-0.5 rounded-md">${cardObj.name}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${tx.currency}</span>
+                  <span class="text-[11px] text-slate-400">${tx.time}</span>
+                </div>
+                <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(tx.merchant)}</div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="text-right">
+                  <div class="text-sm font-black text-slate-900">${primaryAmountText}</div>
+                  <div class="text-[11px] text-slate-400">${secondaryAmountText}</div>
+                </div>
+                <button onclick="deleteTx('${tx.id}')" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center text-xs transition" title="刪除">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // 分頁切換
+    function switchTab(tab) {
+      ['cards', 'logs', 'guide'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+    }
+
+    // Modal 控制
+    function openAddModal() {
+      const select = document.getElementById('input-card');
+      select.innerHTML = CARDS.map(c => `<option value="${c.id}">${c.name} — ${c.subtitle}</option>`).join('');
+      document.getElementById('add-modal').classList.remove('hidden');
+      updateConvertedPreview();
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+
+    function setAddMode(mode) {
+      const isParse = mode === 'parse';
+      document.getElementById('parse-box').classList.toggle('hidden', !isParse);
+      document.getElementById('mode-parse-btn').className = isParse
+        ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs'
+        : 'py-2 rounded-lg text-slate-600';
+      document.getElementById('mode-manual-btn').className = !isParse
+        ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs'
+        : 'py-2 rounded-lg text-slate-600';
+    }
+
+    function updateConvertedPreview() {
+      const curr = document.getElementById('input-currency').value;
+      const amt = parseFloat(document.getElementById('input-amount').value) || 0;
+      const twd = curr === 'TWD' ? amt : amt * state.rate;
+      const jpy = curr === 'TWD' ? (amt / state.rate) : amt;
+      document.getElementById('preview-twd').innerText = `NT$ ${fmtNum(twd)} (約 ¥${fmtNum(jpy)})`;
+    }
+
+    function fillSampleText() {
+      document.getElementById('raw-notification').value =
+        '玉山信用卡消費通知 消費金額 TWD$ 3301元 卡別：熊本熊日圓－向左走 卡號末四碼：7426 商店名稱：SQ MITSUBISHIUNITED RE';
+    }
+
+    // =========================================================================
+    // 智慧刷卡通知文字解析器 v2（精準分辨 TWD / JPY 與 LINE 跨行版面）
+    // =========================================================================
+    function parseNotificationText(rawText) {
+      if (!rawText || !rawText.trim()) return null;
+      const text = rawText.replace(/\r\n/g, '\n').trim();
+      const singleLine = text.replace(/\n+/g, ' ');
+
+      // 1. 判斷卡片種類
+      let cardId = 'dbs_eco'; // 預設主力卡
+      if (/paypay|玉山\s*wallet/i.test(singleLine)) {
+        cardId = 'esun_paypay';
+      } else if (/熊本熊|玉山/i.test(singleLine)) {
+        cardId = 'esun_kumamon';
+      } else if (/星展|dbs|eco/i.test(singleLine)) {
+        cardId = 'dbs_eco';
+      } else if (/吉鶴|聯邦|quicpay/i.test(singleLine)) {
+        cardId = 'ubot_jiho';
+      } else if (/中信|中國信託|line\s*pay/i.test(singleLine)) {
+        cardId = 'ctbc_linepay';
+      } else if (/台新|richart|玩旅/i.test(singleLine)) {
+        cardId = 'taishin_richart';
+      }
+
+      // 2. 優先判斷「約當台幣 TWD / NT$」vs「日幣 JPY / ¥」
+      let currency = 'JPY';
+      let amount = null;
+
+      // 規則 A：明確標示台幣（例如玉山 LINE 通知的「消費金額 TWD$ 3301元」或「NT$ 1,200」）
+      const twdRegexes = [
+        /(?:消費金額|授權金額|金額)?\s*(?:TWD\$?|NT\$?|新臺幣|新台幣|台幣)\s*([0-9,]+(?:\.[0-9]+)?)\s*元?/i,
+        /([0-9,]+(?:\.[0-9]+)?)\s*元\s*(?:\(?\s*(?:TWD|NT|台幣|新臺幣)\s*\)?)/i
+      ];
+
+      for (const regex of twdRegexes) {
+        const m = singleLine.match(regex);
+        if (m && m[1]) {
+          const val = parseFloat(m[1].replace(/,/g, ''));
+          if (!isNaN(val) && val > 0) {
+            currency = 'TWD';
+            amount = val;
+            break;
+          }
+        }
+      }
+
+      // 規則 B：若非明確台幣，檢查日幣（JPY / ¥ / 日幣 / 日圓）
+      if (!amount) {
+        const jpyRegexes = [
+          /(?:JPY|JP¥|¥|日幣|日圓)\s*([0-9,]+(?:\.[0-9]+)?)\s*元?/i,
+          /([0-9,]+(?:\.[0-9]+)?)\s*(?:JPY|日幣|日圓)/i
+        ];
+        for (const regex of jpyRegexes) {
+          const m = singleLine.match(regex);
+          if (m && m[1]) {
+            const val = parseFloat(m[1].replace(/,/g, ''));
+            if (!isNaN(val) && val > 0) {
+              currency = 'JPY';
+              amount = val;
+              break;
+            }
+          }
+        }
+      }
+
+      // 規則 C：一般消費金額數字後援
+      if (!amount) {
+        const fallbackMatch = singleLine.match(/(?:消費|金額|刷卡|付款)\D{0,8}([0-9,]+(?:\.[0-9]+)?)\s*元?/);
+        if (fallbackMatch && fallbackMatch[1]) {
+          const val = parseFloat(fallbackMatch[1].replace(/,/g, ''));
+          if (!isNaN(val) && val > 0) {
+            amount = val;
+            currency = /twd|nt\$|台幣|新臺幣/i.test(singleLine) ? 'TWD' : 'JPY';
+          }
+        }
+      }
+
+      if (!amount) return null;
+
+      // 3. 萃取店家名稱（支援 LINE 多行格式與一般簡訊格式）
+      let merchant = '日本消費';
+
+      // 優先匹配「商店名稱：...」或「特約商店：...」（支援跨一行換行，遇到※或中文標籤自動停止）
+      const lineMerchantMatch = text.match(/(?:商店名稱|特約商店|消費地點|特店名稱)[：:]\s*([^\n※]+(?:\n[A-Za-z0-9\s\-\._&*]+)?)/);
+      if (lineMerchantMatch && lineMerchantMatch[1]) {
+        merchant = lineMerchantMatch[1].replace(/\n+/g, ' ').trim();
+      } else {
+        // 匹配「於 [店家] 消費」或「在 [店家] 刷卡」
+        const smsMerchantMatch = singleLine.match(/(?:於|在)\s*([^，,。.\n]+?)\s*(?:消費|刷卡|付款|授權|交易)/);
+        if (smsMerchantMatch && smsMerchantMatch[1]) {
+          merchant = smsMerchantMatch[1].trim();
+        } else {
+          // 關鍵字自動匹配常見日本店家
+          const knownMerchants = [
+            'Times Car Rental', 'TIMES', 'TOYOTA Rent', 'NIPPON Rent',
+            'Bic Camera', 'BIC CAMERA', 'Yodobashi', '唐吉軻德', 'DON QUIJOTE',
+            '札幌藥妝', 'SATUDORA', '松本清', 'Matsumoto', '大國藥妝', 'Daikoku',
+            '鶴羽藥妝', 'TSURUHA', 'Sundrug', 'Kokumin',
+            '7-11', '7-ELEVEN', 'Lawson', 'FamilyMart', '全家',
+            'UNIQLO', 'GU', 'DAISO', '大創', '無印良品', 'MUJI',
+            'AEON', 'PARCO', '三井', 'MITSUI', '新千歲', 'SUICA', 'ICOCA', 'PASMO'
+          ];
+          for (const km of knownMerchants) {
+            if (singleLine.toLowerCase().includes(km.toLowerCase())) {
+              merchant = km;
+              break;
+            }
+          }
+        }
+      }
+
+      // 清理店名尾端多餘雜訊
+      merchant = merchant.replace(/[。，,；;]+$/, '').slice(0, 42);
+
+      return { cardId, currency, amount, merchant };
+    }
+
+    function parseAndFill() {
+      const raw = document.getElementById('raw-notification').value;
+      const parsed = parseNotificationText(raw);
+      if (!parsed) {
+        showToast('無法從文字中辨識金額，請檢查內容或手動輸入', true);
+        return;
+      }
+      document.getElementById('input-card').value = parsed.cardId;
+      document.getElementById('input-currency').value = parsed.currency;
+      document.getElementById('input-amount').value = parsed.amount;
+      document.getElementById('input-merchant').value = parsed.merchant;
+      updateConvertedPreview();
+      showToast(`已辨識：${parsed.currency} ${fmtNum(parsed.amount)}（${parsed.merchant}）`);
+    }
+
+    function submitTransaction(e) {
+      e.preventDefault();
+      const cardId = document.getElementById('input-card').value;
+      const currency = document.getElementById('input-currency').value;
+      const amount = parseFloat(document.getElementById('input-amount').value);
+      const merchant = document.getElementById('input-merchant').value.trim();
+
+      if (!amount || amount <= 0 || !merchant) return;
+
+      addTransactionRecord(cardId, currency, amount, merchant);
+      closeAddModal();
+      document.getElementById('tx-form').reset();
+      document.getElementById('raw-notification').value = '';
+    }
+
+    function addTransactionRecord(cardId, currency, amount, merchant) {
+      const now = new Date();
+      const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      state.transactions.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        cardId,
+        currency,
+        amount,
+        merchant,
+        time: timeStr
+      });
+      saveState();
+      renderAll();
+
+      const cardObj = CARDS.find(c => c.id === cardId);
+      const symbol = currency === 'TWD' ? 'NT$' : '¥';
+      showToast(`已自動記帳：${cardObj ? cardObj.name : ''} ${symbol}${fmtNum(amount)} (${merchant})`);
+    }
+
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast('已刪除該筆消費紀錄');
+    }
+
+    function clearAllLogs() {
+      if (state.transactions.length === 0) return;
+      if (confirm('確定要清空所有消費紀錄並重置額度嗎？')) {
+        state.transactions = [];
+        saveState();
+        renderAll();
+        showToast('已清空所有紀錄');
+      }
+    }
+
+    // 捷徑設定 Modal
+    function openShortcutModal() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      document.getElementById('shortcut-url-preview').innerText = `${baseUrl}?text=`;
+      document.getElementById('shortcut-modal').classList.remove('hidden');
+    }
+
+    function closeShortcutModal() {
+      document.getElementById('shortcut-modal').classList.add('hidden');
+    }
+
+    function copyShortcutUrl() {
+      const text = document.getElementById('shortcut-url-preview').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('已複製捷徑網址前綴！');
+      });
+    }
+
+    // Toast 提示
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      document.getElementById('toast-msg').innerText = msg;
+      document.getElementById('toast-icon').innerText = isError ? '⚠️' : '✅';
+      inner.className = `mx-auto max-w-md rounded-2xl px-4 py-3.5 shadow-xl flex items-center justify-between text-white font-medium text-sm ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById('toast').classList.add('hidden');
+    }
+
+    // 檢查 URL 參數自動入帳（供 iOS 捷徑呼叫）
+    function handleUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const rawText = params.get('text') || params.get('msg');
+      const directAmount = params.get('amount');
+
+      if (rawText) {
+        const parsed = parseNotificationText(rawText);
+        if (parsed) {
+          addTransactionRecord(parsed.cardId, parsed.currency, parsed.amount, parsed.merchant);
+        } else {
+          openAddModal();
+          setAddMode('parse');
+          document.getElementById('raw-notification').value = rawText;
+          showToast('無法自動辨識金額，已為您貼上原文請手動確認', true);
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (directAmount) {
+        const card = params.get('card') || 'esun_kumamon';
+        const currency = (params.get('currency') || 'JPY').toUpperCase();
+        const merchant = params.get('merchant') || '快捷記帳';
+        addTransactionRecord(card, currency, parseFloat(directAmount), merchant);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    }
+
+    // 初始化啟動
+    renderAll();
+    handleUrlParams();
+  </script>
+</body>
+</html>
